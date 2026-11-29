@@ -36,6 +36,7 @@ from src.account import router as account_router
 from src.admin import router as admin_router
 from src.limits import limiter, client_ip
 from src import billing, quota
+from src.contact import router as contact_router
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(BASE_DIR, "models", "face_landmarker.task")
@@ -248,6 +249,7 @@ app.add_middleware(SecurityHeadersMiddleware)
 app.include_router(payments_router)
 app.include_router(account_router)
 app.include_router(admin_router)
+app.include_router(contact_router)
 app.state.limiter = limiter
 app.mount("/images", StaticFiles(directory=os.path.join(BASE_DIR, "images")), name="images")
 

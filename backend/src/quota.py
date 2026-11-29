@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 ANON_PER_IP = int(os.getenv("ANON_ANALYSES_PER_IP_DAY", "8"))
 ANON_GLOBAL = int(os.getenv("ANON_ANALYSES_GLOBAL_DAY", "600"))
 FREE_PER_USER = int(os.getenv("FREE_ANALYSES_PER_USER_DAY", "30")) 
+CONTACT_PER_DAY = int(os.getenv("CONTACT_PER_DAY", "100"))
 
 
 class DailyCounter:
@@ -36,3 +37,7 @@ def allow_limited_analysis(uid, ip):
     if not _counter.hit("anon-global", ANON_GLOBAL):
         return False, "CAPACITY_REACHED"
     return True, ""
+
+
+def allow_contact() -> bool:
+    return _counter.hit("contact-global", CONTACT_PER_DAY)
