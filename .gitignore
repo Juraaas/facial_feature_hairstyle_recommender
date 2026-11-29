@@ -240,3 +240,4 @@ frontend/.env
 
 email_templates/
 *.ps1
+/backups
