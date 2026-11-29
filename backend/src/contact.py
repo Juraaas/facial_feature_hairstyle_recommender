@@ -50,22 +50,32 @@ class ContactBody(BaseModel):
         return v
 
 
-def verify_turnstile(token: str, ip: str) -> bool:
+TURNSTILE_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
+_ts_client = httpx.Client(timeout=httpx.Timeout(10.0, connect=8.0))
+
+
+def verify_turnstile(token: str, ip: str) -> str:
     secret = os.getenv("TURNSTILE_SECRET_KEY")
     if not secret:
-        return True
+        return "ok"
     if not token:
-        return False
-    try:
-        r = httpx.post(
-            "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-            data={"secret": secret, "response": token, "remoteip": ip},
-            timeout=10,
-        )
-        return bool(r.json().get("success"))
-    except Exception:
-        log.exception("turnstile verification failed")
-        return False
+        return "failed"
+    last = None
+    for attempt in range(2):
+        try:
+            r = _ts_client.post(TURNSTILE_URL, data={"secret": secret, "response": token, "remoteip": ip})
+            data = r.json()
+            if not data.get("success"):
+                log.info("TURNSTILE_REJECTED codes=%s", data.get("error-codes"))
+            return "ok" if data.get("success") else "failed"
+        except (httpx.ConnectTimeout, httpx.ConnectError) as e:
+            last = e
+            log.warning("TURNSTILE_CONNECT_RETRY attempt=%s error=%s", attempt + 1, type(e).__name__)
+        except Exception:
+            log.exception("TURNSTILE_VERIFY_ERROR")
+            return "unavailable"
+    log.error("TURNSTILE_UNAVAILABLE after retries: %s", type(last).__name__)
+    return "unavailable"
 
 
 @router.post("/contact")
@@ -81,8 +91,11 @@ def contact(request: Request, body: ContactBody, user=Depends(get_current_user))
         raise _err("INVALID_INPUT", "Message is too short", 422)
 
     ip = client_ip(request)
-    if not verify_turnstile(body.turnstile_token, ip):
+    ts = verify_turnstile(body.turnstile_token, ip)
+    if ts == "failed":
         raise _err("CAPTCHA_FAILED", "Bot verification failed", 400)
+    if ts == "unavailable":
+        raise _err("CAPTCHA_UNAVAILABLE", "Verification service is temporarily unavailable", 503)
     if not quota.allow_contact():
         raise _err("CAPACITY_REACHED", "The contact form is temporarily unavailable", 503)
 

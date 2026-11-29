@@ -1,4 +1,4 @@
-import re, os
+import re, os, time, httpx
 from datetime import datetime, timedelta, timezone
 from typing import Literal, Optional
 from uuid import UUID, uuid4
@@ -338,3 +338,24 @@ def sentry_test(kind: Literal["basic", "critical", "groq"] = "basic", admin=Depe
         return {"sent": "GROQ_RATE_LIMITED"}
     log.error("SENTRY_TEST logged error")
     raise RuntimeError("SENTRY_TEST unhandled exception")
+
+
+@router.get("/net-check")
+def net_check(admin=Depends(require_admin)):
+    hosts = {
+        "turnstile": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+        "resend": "https://api.resend.com",
+        "supabase": os.environ.get("SUPABASE_URL", ""),
+    }
+    out = {}
+    for name, url in hosts.items():
+        runs = []
+        for _ in range(3):
+            t0 = time.perf_counter()
+            try:
+                httpx.get(url, timeout=15)
+                runs.append(round((time.perf_counter() - t0) * 1000))
+            except Exception as e:
+                runs.append(type(e).__name__)
+        out[name] = runs
+    return out
