@@ -4,9 +4,9 @@ import { useDarkMode } from './hooks/useDarkMode'
 import { ArrowLeft } from 'lucide-react'
 import { btnOutline } from './styles/shared'
 
-const LAST_UPDATED = '13 września 2026'
-const LAST_UPDATED_EN = 'September 13, 2026'
-const CONTACT_EMAIL = 'kontakt@stylizzer.com'
+const LAST_UPDATED = '25 listopada 2026'
+const LAST_UPDATED_EN = 'November 25, 2026'
+const CONTACT_EMAIL = 'contact@stylizzer.app'
 
 export function PrivacyPolicy() {
   const { i18n } = useTranslation()

@@ -177,3 +177,10 @@ export const adminApi = {
   stuck: () => adminCall('GET', '/admin/generations/stuck'),
   failStuck: id => adminCall('POST', `/admin/generations/${id}/fail`),
 }
+
+export async function sendContact(payload) {
+  const headers = { ...(await getAuthHeaders()), 'Content-Type': 'application/json' }
+  const res = await safeFetch(`${BASE}/contact`, { method: 'POST', headers, body: JSON.stringify(payload) })
+  if (!res.ok) throw await apiError(res)
+  return readJson(res)
+}

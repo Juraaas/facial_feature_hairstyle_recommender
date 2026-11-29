@@ -4,10 +4,10 @@ import { useDarkMode } from './hooks/useDarkMode'
 import { ArrowLeft } from 'lucide-react'
 import { btnOutline } from './styles/shared'
 
-const LAST_UPDATED = '14 września 2026'
-const LAST_UPDATED_EN = 'September 14, 2026'
-const CONTACT_EMAIL = ''
-const SERVICE_URL = 'stylizzer.vercel.app'
+const LAST_UPDATED = '25 listopada 2026'
+const LAST_UPDATED_EN = 'November 25, 2026'
+const CONTACT_EMAIL = 'contact@stylizzer.app'
+const SERVICE_URL = 'stylizzer.app'
 
 export function TermsOfService() {
   const { i18n } = useTranslation()

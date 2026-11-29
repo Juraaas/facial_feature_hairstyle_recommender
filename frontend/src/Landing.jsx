@@ -5,6 +5,7 @@ import { useDarkMode } from './hooks/useDarkMode'
 import { btnAccent, btnOutline, sectionH2 } from './styles/shared'
 import { Camera, ScanFace, Scissors, Ruler, Waves, BarChart2, Lightbulb, ArrowRight, Mars, Venus, Mail } from 'lucide-react'
 import { NavBar } from './components/NavBar'
+import { ContactLink } from './components/ContactLink'
 
 const API_URL = import.meta.env.VITE_API_URL
 const DEMO_CASES_MAN = [
@@ -75,8 +76,8 @@ const STEPS = [
     icon: ScanFace,
     title_en: 'We analyse your facial geometry',
     title_pl: 'Analizujemy geometrię Twojej twarzy',
-    desc_en:  'We measure 15 facial proportions using 478 landmark points.',
-    desc_pl:  'Analizujemy 15 proporcji twarzy na podstawie 478 punktów charakterystycznych.',
+    desc_en:  'We measure 14 facial proportions using 478 landmark points.',
+    desc_pl:  'Analizujemy 14 proporcji twarzy na podstawie 478 punktów charakterystycznych.',
   },
   {
     num: '3',
@@ -89,7 +90,7 @@ const STEPS = [
 ]
 
 const FEATURES = [
-  { icon: Ruler, title_en: 'Facial geometry', title_pl: 'Geometria twarzy', desc_en: '15 facial ratios measured against population norms', desc_pl: '15 proporcji twarzy porównanych z normami populacyjnymi' },
+  { icon: Ruler, title_en: 'Facial geometry', title_pl: 'Geometria twarzy', desc_en: '14 facial ratios measured against population norms', desc_pl: '14 proporcji twarzy porównanych z normami populacyjnymi' },
   { icon: Waves, title_en: 'Hair & hairline detection',  title_pl: 'Typ i linia włosów', desc_en: 'Hair type and hairline shape detected automatically', desc_pl: 'Automatyczne rozpoznanie typu włosów i kształtu linii włosów' },
   { icon: BarChart2, title_en: 'Style scoring', title_pl: 'Ocena dopasowania', desc_en: 'Styles ranked by how well they balance and enhance your features', desc_pl: 'Fryzury oceniane pod kątem równoważenia proporcji i podkreślania Twoich rysów' },
   { icon: Lightbulb, title_en: 'Explainable recommendations', title_pl: 'Wyjaśnienie rekomendacji', desc_en: 'See why each style works with your facial features', desc_pl: 'Zobacz, dlaczego dana fryzura do Ciebie pasuje' },
@@ -104,9 +105,10 @@ export function Landing() {
   const t = (en, plStr) => pl ? plStr : en
   const [demoGender, setDemoGender] = useState('Man')
   const demoCases = demoGender === 'Man' ? DEMO_CASES_MAN : DEMO_CASES_WOMAN
-  const [showContact, setShowContact] = useState(false)
-  const [contactMsg,  setContactMsg]  = useState('')
-  const [contactSent, setContactSent] = useState(false)
+
+  const footerLink = { ffontSize: 11, color: 'var(--text-hint)', textDecoration: 'none', fontFamily: 'var(--font-mono)', transition: 'color .15s' }
+  const hoverOn = e => { e.currentTarget.style.color = 'var(--text-muted)' }
+  const hoverOff = e => { e.currentTarget.style.color = 'var(--text-hint)' }
 
   return (
     <div style={{minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)', 
@@ -127,7 +129,7 @@ export function Landing() {
           background: 'var(--accent-soft)', padding: '4px 12px', borderRadius: 20,
           marginBottom: 24, border: '1px solid var(--accent)',
         }}>
-          {t('AI-Powered · Free to try', 'Analiza AI · Wypróbuj za darmo')}
+          {t('AI-Powered · First analysis free', 'Analiza AI · Darmowa pierwsza analiza')}
         </div>
 
         <h1 style={{
@@ -150,8 +152,8 @@ export function Landing() {
           fontWeight: 300, lineHeight: 1.65, maxWidth: 560, margin: '0 auto 36px',
         }}>
           {t(
-            'Stylizzer analyses your facial geometry and recommends hairstyles that work with your features.',
-            'Stylizzer analizuje geometrię Twojej twarzy i dobiera fryzury, które współgrają z Twoimi rysami.'
+            'Stylizzer analyses your facial geometry and recommends hairstyles that work with your features, while also providing an preview on your photo',
+            'Stylizzer analizuje geometrię Twojej twarzy i dobiera fryzury, które współgrają z Twoimi rysami, a następnie umożliwia ich podgląd na Twoim zdjęciu'
           )}
         </p>
 
@@ -167,8 +169,8 @@ export function Landing() {
 
         {/* trust line */}
         <p style={{ marginTop: 28, fontSize: 12, color: 'var(--text-hint)', fontFamily: 'var(--font-mono)' }}>
-          {t('478 facial landmarks · 15 facial ratios · personalised results',
-             '478 punktów · 15 proporcji twarzy · spersonalizowane wyniki')}
+          {t('478 facial landmarks · 14 facial ratios · personalised results',
+             '478 punktów · 14 proporcji twarzy · spersonalizowane wyniki')}
         </p>
       </section>
 
@@ -369,62 +371,13 @@ export function Landing() {
               'Używaj Stylizzer jako narzędzia konsultacyjnego, aby wspólnie z klientem sprawdzić propozycje fryzur dopasowanych do geometrii jego twarzy. Jesteśmy obecnie w fazie beta. Skontaktuj się z nami, aby uzyskać dostęp dla swojego salonu.'
             )}
           </p>
-            <button
-              onClick={() => setShowContact(s => !s)}
-              style={{ ...btnAccent, textDecoration: 'none', display: 'inline-flex',
-                alignItems: 'center', gap: 6, minWidth: 130 }}
-            >
-              <Mail size={14} strokeWidth={1.5} />
-              {t('Contact us', 'Skontaktuj się')}
-            </button>
-            {showContact && !contactSent && (
-              <div style={{
-                marginTop: 16, padding: '16px',
-                background: 'var(--bg)', borderRadius: 'var(--radius-md)',
-                border: '1px solid var(--border)', animation: 'fadeIn .2s ease',
-              }}>
-                <input
-                  type="email"
-                  placeholder={t('Your email', 'Twój email')}
-                  style={{
-                    width: '100%', padding: '9px 12px', marginBottom: 8,
-                    border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)',
-                    background: 'var(--surface)', color: 'var(--text)',
-                    fontSize: 13, fontFamily: 'var(--font-body)', outline: 'none',
-                  }}
-                  id="contact-email"
-                />
-                <textarea
-                  placeholder={t('Your message', 'Twoja wiadomość')}
-                  rows={3}
-                  style={{
-                    width: '100%', padding: '9px 12px', marginBottom: 10,
-                    border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)',
-                    background: 'var(--surface)', color: 'var(--text)',
-                    fontSize: 13, fontFamily: 'var(--font-body)',
-                    resize: 'vertical', outline: 'none',
-                  }}
-                  id="contact-msg"
-                />
-                <button
-                  onClick={async () => {
-                    const email = document.getElementById('contact-email').value
-                    const msg = document.getElementById('contact-msg').value
-                    if (!email || !msg) return
-                    window.location.href = `mailto:jurewiczjuras@gmail.com?subject=Stylizzer contact from ${email}&body=${encodeURIComponent(msg)}`
-                    setContactSent(true)
-                  }}
-                  style={{ ...btnAccent, width: '100%' }}
-                >
-                  {t('Send', 'Wyślij')}
-                </button>
-              </div>
-            )}
-            {contactSent && (
-              <p style={{ marginTop: 12, fontSize: 13, color: '#2d8f4e', fontWeight: 300 }}>
-                {t('Message sent.', 'Wiadomość wysłana.')}
-              </p>
-            )}
+          <ContactLink
+            category="partnership"
+            style={{ ...btnAccent, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 8 }}
+          >
+            <Mail size={14} strokeWidth={1.5} />
+            {t('Contact us', 'Skontaktuj się')}
+          </ContactLink>
         </div>
       </section>
 
@@ -436,7 +389,7 @@ export function Landing() {
           {t('Ready to see what suits you?', 'Sprawdź, co naprawdę Ci pasuje.')}
         </h2>
         <p style={{ fontSize: 14, color: 'var(--text-muted)', fontWeight: 300, marginBottom: 28}}>
-          {t('Tailored recommendations · Saved analyses · Results in seconds', 'Dopasowane rekomendacje · Zapisane analizy · Wyniki w kilka sekund')}
+          {t('Tailored recommendations · Saved analyses · AI preview', 'Dopasowane rekomendacje · Zapisane analizy · Podgląd AI')}
         </p>
         <button
           onClick={() => navigate('/analyse')}
@@ -455,25 +408,17 @@ export function Landing() {
           Stylizzer
         </span>
         {/* links */}
-        <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
+         <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
           {[
             { label: pl ? 'Polityka Prywatności' : 'Privacy Policy', href: '/privacy' },
             { label: pl ? 'Regulamin' : 'Terms of Service', href: '/terms' },
-            { label: pl ? 'Kontakt' : 'Contact', href: '' },
           ].map(link => (
-            <a
-              key={link.href}
-              href={link.href}
-              style={{
-                fontSize: 11, color: 'var(--text-hint)', textDecoration: 'none',
-                fontFamily: 'var(--font-mono)', transition: 'color .15s',
-              }}
-              onMouseEnter={e => e.currentTarget.style.color = 'var(--text-muted)'}
-              onMouseLeave={e => e.currentTarget.style.color = 'var(--text-hint)'}
-            >
+            <a key={link.href} href={link.href} style={footerLink}
+              onMouseEnter={hoverOn} onMouseLeave={hoverOff}>
               {link.label}
             </a>
           ))}
+          <ContactLink style={footerLink} onMouseEnter={hoverOn} onMouseLeave={hoverOff} />
         </div>
       </footer>
     </div>
