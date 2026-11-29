@@ -45,7 +45,7 @@ export const sectionH2 = {
   marginBottom: 8,
 }
 
-export const darkToggleBtn = (dark) => ({
+export const darkToggleBtn = () => ({
   ...btnOutline,
   gap: 6,
   padding: '0 10px',

@@ -64,6 +64,9 @@ export function StylesSection({ styles, lockedCount = 0, features, gender, unloc
   const isDesktop = useIsDesktop()
   const perPage = isDesktop ? 3 : 1
   const [page, setPage] = useState(0)
+  const resetKey = `${i18n.language}|${perPage}|${styles.map(s => s.name).join(',')}`
+  const [prevKey, setPrevKey] = useState(resetKey)
+  if (prevKey !== resetKey) { setPrevKey(resetKey); setPage(0) }
 
   const teaser = unlocked ? 0 : Math.min(lockedCount, TEASER_SLOTS)
   const items = [
@@ -74,7 +77,6 @@ export function StylesSection({ styles, lockedCount = 0, features, gender, unloc
   const start = page * perPage
   const visible = items.slice(start, start + perPage)
 
-  useEffect(() => { setPage(0) }, [styles, i18n.language, perPage])
 
   function prev() { setPage(p => Math.max(0, p - 1)) }
   function next() { setPage(p => Math.min(totalPages - 1, p + 1)) }

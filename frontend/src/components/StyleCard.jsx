@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { sendVote } from '../api/client'
 import { useTranslation } from 'react-i18next'
-import { TriangleAlert, LockKeyhole, ThumbsUp, ThumbsDown } from 'lucide-react'
+import { TriangleAlert, ThumbsUp, ThumbsDown } from 'lucide-react'
 
 const API_URL = import.meta.env.VITE_API_URL;
 

@@ -43,21 +43,36 @@ function App() {
   const [overrideGender, setOverrideGender] = useState(null)
   const [fixInfo, setFixInfo] = useState({ at: 0, n: 0 })
   const [me, setMe] = useState(null)
-  const [notice, setNotice] = useState(null)
   const [paymentStatus] = useState(() => new URLSearchParams(window.location.search).get('payment'))
   const [paymentDone, setPaymentDone] = useState(false)
-  const [meChecked, setMeChecked] = useState(false)
+  const [checkedUid, setCheckedUid] = useState(null)
 
   const { t, i18n } = useTranslation()
   const pl = i18n.language === 'pl'
   const { user, recovery, clearRecovery } = useAuth()
+  const uid = user?.id ?? null
+
+  const [notice, setNotice] = useState(() => {
+    if (paymentStatus === 'cancelled')
+      return { type: 'info', text: pl ? 'Płatność została anulowana.' : 'Payment was cancelled.' }
+    if (paymentStatus === 'success')
+      return { type: 'info', text: pl ? 'Księgujemy płatność…' : 'Processing payment…' }
+    if (sessionStorage.getItem('auth_link_error'))
+      return { type: 'error', text: pl
+        ? 'Link z e-maila wygasł lub został już użyty. Poproś o nowy.'
+        : 'The email link has expired or was already used. Please request a new one.' }
+    return null
+  })
+
+  const [prevUid, setPrevUid] = useState(uid)
+  if (prevUid !== uid) { setPrevUid(uid); setMe(null) }
 
   const credits = me?.credits ?? null
   const costs = me?.costs ?? { analysis: 1, preview: 3 }
   const isFull = result?.access === 'full'
   const canFull = !!user && credits !== null && credits >= costs.analysis
   const costWord = creditWord(costs.analysis, pl)
-  const meLoading = !!user && !meChecked
+  const meLoading = !!uid && checkedUid !== uid
 
   const analysis = result?.face_analysis?.[i18n.language] || result?.face_analysis?.en || []
   const styles = result?.styles?.[i18n.language] || result?.styles?.en || []
@@ -66,43 +81,25 @@ function App() {
 
   useEffect(() => {
     if (paymentStatus) window.history.replaceState({}, '', window.location.pathname)
-    if (paymentStatus === 'cancelled') {
-      setNotice({ type: 'info', text: pl ? 'Płatność została anulowana.' : 'Payment was cancelled.' })
-    }
-    if (sessionStorage.getItem('auth_link_error')) {
-      sessionStorage.removeItem('auth_link_error')
-      setNotice({ type: 'error', text: pl
-        ? 'Link z e-maila wygasł lub został już użyty. Poproś o nowy.'
-        : 'The email link has expired or was already used. Please request a new one.' })
-    }
-  }, [])
-
-  const uid = user?.id ?? null
+    sessionStorage.removeItem('auth_link_error')
+  }, [paymentStatus])
 
   const refreshMe = useCallback(async () => {
-    if (!uid) { setMe(null); setMeChecked(false); return null }
-    try {
-      const data = await fetchMe()
-      setMe(data)
-      return data
-    } catch (e) {
-      console.error('fetchMe failed', e)
-      return null
-    } finally {
-      setMeChecked(true)
-    }
+    if (!uid) return null
+    try { const data = await fetchMe(); setMe(data); return data }
+    catch (e) { console.error('fetchMe failed', e); return null }
   }, [uid])
 
-  useEffect(() => { setMeChecked(false); refreshMe() }, [refreshMe])
-
   useEffect(() => {
-    if (result?.credits != null) setMe(m => (m ? { ...m, credits: result.credits } : m))
-  }, [result])
+    if (!uid) return
+    let cancelled = false
+    refreshMe().finally(() => { if (!cancelled) setCheckedUid(uid) })
+    return () => { cancelled = true }
+  }, [uid, refreshMe])
 
   useEffect(() => {
     if (paymentStatus !== 'success' || !uid || paymentDone) return
     const before = Number(sessionStorage.getItem('credits_before') ?? -1)
-    setNotice({ type: 'info', text: pl ? 'Księgujemy płatność…' : 'Processing payment…' })
     let tries = 0
     const timer = setInterval(async () => {
       tries += 1
@@ -164,7 +161,9 @@ function App() {
   async function runAnalysis({ gender = null, full, analysisId = null } = {}) {
     if (!file) return null
     const wantFull = full ?? canFull
-    return analyse(file, i18n.language, { gender: gender ?? overrideGender, full: wantFull, analysisId })
+    const data = await analyse(file, i18n.language, { gender: gender ?? overrideGender, full: wantFull, analysisId })
+    if (data?.credits != null) setMe(m => (m ? { ...m, credits: data.credits } : m))
+    return data
   }
 
   async function handleAnalyse() {

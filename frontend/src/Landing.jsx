@@ -96,11 +96,29 @@ const FEATURES = [
   { icon: Lightbulb, title_en: 'Explainable recommendations', title_pl: 'Wyjaśnienie rekomendacji', desc_en: 'See why each style works with your facial features', desc_pl: 'Zobacz, dlaczego dana fryzura do Ciebie pasuje' },
 ]
 
+const FAQ = [
+  { q_pl: 'Ile to kosztuje?', q_en: 'How much does it cost?',
+    a_pl: 'Pierwsza pełna analiza jest za darmo po założeniu konta. Kolejne analizy i podglądy AI kupujesz za kredyty w pakietach, bez subskrypcji.',
+    a_en: 'Your first full analysis is free after you create an account. Further analyses and AI previews are bought with credits in packs, with no subscription.' },
+  { q_pl: 'Jak dokładny jest podgląd AI?', q_en: 'How accurate is the AI preview?',
+    a_pl: 'To wizualizacja wygenerowana przez AI. Pokazuje ogólny efekt, a nie dokładny wynik u fryzjera, bo wygląd zależy też od struktury i gęstości włosów. Jeśli generowanie się nie powiedzie, kredyty wracają automatycznie.',
+    a_en: 'It is an AI-generated visualisation. It shows the general look, not the exact result at the hairdresser, because the outcome also depends on your hair structure and density. If generation fails, your credits are refunded automatically.' },
+  { q_pl: 'Jak działa analiza?', q_en: 'How does the analysis work?',
+    a_pl: 'Wykrywamy punkty twarzy, liczymy proporcje (np. długość twarzy, szerokość szczęki, podział na trzy części), a następnie dobieramy fryzury według zasad stylizacji. To rekomendacje stylistyczne, nie gwarancja efektu.',
+    a_en: 'We detect facial landmarks, compute proportions (such as face length, jaw width and the split into thirds) and then match hairstyles using styling rules. These are style recommendations, not a guarantee of the result.' },
+  { q_pl: 'Jakie zdjęcie jest najlepsze?', q_en: 'Which photo works best?',
+    a_pl: 'Zdjęcie na wprost, w równym świetle, z całą twarzą w kadrze, bez okularów i nakrycia głowy. Wskazówki zobaczysz przed wgraniem zdjęcia.',
+    a_en: 'A front-facing photo in even light, with your whole face in frame, without glasses or headwear. You will see tips before you upload.' },
+  { q_pl: 'Czy mogę usunąć swoje dane?', q_en: 'Can I delete my data?',
+    a_pl: 'Tak. W panelu konta pobierzesz swoje dane i usuniesz konto razem z historią analiz.',
+    a_en: 'Yes. In your account panel you can download your data and delete your account together with your analysis history.' },
+]
+
 export function Landing() {
   const { i18n } = useTranslation()
   const navigate  = useNavigate()
   const pl = i18n.language === 'pl'
-  const [dark, setDark] = useDarkMode()
+  const [dark] = useDarkMode()
 
   const t = (en, plStr) => pl ? plStr : en
   const [demoGender, setDemoGender] = useState('Man')
@@ -162,7 +180,7 @@ export function Landing() {
             {t('Analyse my face', 'Analizuj moją twarz ')}
             <ArrowRight size={15} strokeWidth={2} />
           </button>
-          <a href="#how-it-works" style={{ ...btnOutline, fontSize: 15, padding: '13px 32px', textDecoration: 'none' }}>
+          <a href="#how-it-works" style={{ ...btnOutline, fontSize: 15, padding: '13px 32px', textDecoration: 'none', scrollMarginTop: 72, }}>
             {t('See how it works', 'Zobacz działanie')}
           </a>
         </div>
@@ -306,6 +324,7 @@ export function Landing() {
               <img className="card-mobile"
                 src={c.image}
                 alt={c.face}
+                loading="lazy"
                 style={{
                   width: '100%', height: 400,
                   objectFit: 'cover', objectPosition: 'top',
@@ -378,6 +397,26 @@ export function Landing() {
             <Mail size={14} strokeWidth={1.5} />
             {t('Contact us', 'Skontaktuj się')}
           </ContactLink>
+        </div>
+      </section>
+
+      {/* ── FAQ ── */}
+      <section style={{ padding: '64px 24px' }}>
+        <div style={{ maxWidth: 720, margin: '0 auto' }}>
+          <SectionLabel text={t('FAQ', 'Najczęstsze pytania')} />
+          <h2 style={sectionH2}>{t('Good to know', 'Warto wiedzieć')}</h2>
+          <div style={{ marginTop: 28, textAlign: 'left' }}>
+            {FAQ.map(q => (
+              <details key={q.q_en} style={{ borderBottom: '1px solid var(--border)', padding: '14px 2px' }}>
+                <summary style={{ cursor: 'pointer', fontSize: 14, fontWeight: 500, color: 'var(--text)' }}>
+                  {pl ? q.q_pl : q.q_en}
+                </summary>
+                <p style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 300, lineHeight: 1.7, margin: '10px 0 0' }}>
+                  {pl ? q.a_pl : q.a_en}
+                </p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
 

@@ -73,6 +73,7 @@ export function ContactModal({ onClose, defaultCategory = 'general' }) {
         MAIL_FAILED: pl ? 'Nie udało się wysłać wiadomości. Spróbuj ponownie albo napisz na contact@stylizzer.app.' : 'The message could not be sent. Try again or write to contact@stylizzer.app.',
         INVALID_INPUT: pl ? 'Sprawdź treść wiadomości i adres e-mail.' : 'Please check your message and email address.',
         SERVER_UNAVAILABLE: pl ? 'Serwer jest chwilowo niedostępny. Spróbuj za minutę.' : 'The server is temporarily unavailable. Try again in a minute.',
+        CAPTCHA_UNAVAILABLE: pl ? 'Weryfikacja jest chwilowo niedostępna. Spróbuj za chwilę albo napisz na contact@stylizzer.app.' : 'Verification is temporarily unavailable. Try again shortly or write to contact@stylizzer.app.',
       }
       setError(msgs[code] ?? (pl ? 'Nie udało się wysłać wiadomości.' : 'Could not send the message.'))
     } finally {

@@ -114,6 +114,7 @@ export function UserPanel({ user, onClose, credits = 0, onBuy }) {
     if (tab === 'credits' && ledger === null) loadLedger()
     if (tab === 'previews' && gens === null) loadGens()
     if ((tab === 'previews' || tab === 'account') && tickets === null) loadTickets()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab])
 
   async function loadAnalyses() {

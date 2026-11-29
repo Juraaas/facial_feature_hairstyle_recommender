@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { X, Scissors, WandSparkles } from 'lucide-react'
 import { supabase } from '../lib/supabase'
@@ -54,17 +54,10 @@ export function StylePlayground({ styles, originalFile, onClose, gender, analysi
   const [error, setError] = useState(null)
   const [transformation, setTransformation] = useState(null)
   const [previewRating, setPreviewRating] = useState(null)
-  const [origUrl, setOrigUrl] = useState(null)
   const [generationId, setGenerationId] = useState(null)
   const [showTicket, setShowTicket] = useState(false)
   const [ticketSent, setTicketSent] = useState(false)
-
-  useEffect(() => {
-    if (!originalFile) return
-    const url = URL.createObjectURL(originalFile)
-    setOrigUrl(url)
-    return () => URL.revokeObjectURL(url)
-  }, [originalFile])
+  const [origUrl] = useState(() => (originalFile ? URL.createObjectURL(originalFile) : null))
 
   async function handleGenerate() {
     if (credits < previewCost) { onNeedCredits(); return }
@@ -125,7 +118,7 @@ export function StylePlayground({ styles, originalFile, onClose, gender, analysi
         body: JSON.stringify({ style_name: selectedStyle, color_id: selectedColor, 
           gender, rating: v, generation_id: generationId, }),
       })
-    } catch {}
+    } catch {/* ocena jest opcjonalna */ }
   }
 
 

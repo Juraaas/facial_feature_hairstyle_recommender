@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from './hooks/useAuth'
 import { useDarkMode } from './hooks/useDarkMode'
@@ -89,19 +89,22 @@ function Empty({ children }) {
   )
 }
 
-function useLoad(fn, deps = []) {
+function useLoad(fn, key = '') {
   const [state, setState] = useState({ data: null, loading: true, error: null })
+  const fnRef = useRef(fn)
+  useEffect(() => { fnRef.current = fn }) 
+
   const run = useCallback(async () => {
     setState(s => ({ ...s, loading: true, error: null }))
     try {
-      const data = await fn()
+      const data = await fnRef.current()
       setState({ data, loading: false, error: null })
     } catch (e) {
       setState({ data: null, loading: false, error: parseError(e) })
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps)
-  useEffect(() => { run() }, [run])
+  }, [])
+
+  useEffect(() => { run() }, [run, key])
   return { ...state, reload: run }
 }
 
@@ -222,7 +225,7 @@ function TicketCard({ t, notify, onDone }) {
 
 function Tickets({ notify, onChanged }) {
   const [status, setStatus] = useState('open')
-  const { data, loading, error, reload } = useLoad(() => adminApi.tickets(status), [status])
+  const { data, loading, error, reload } = useLoad(() => adminApi.tickets(status), status)
   const tickets = data?.tickets ?? []
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -242,7 +245,7 @@ function Tickets({ notify, onChanged }) {
 }
 
 function UserDetail({ id, notify, onClose, onChanged }) {
-  const { data, loading, error, reload } = useLoad(() => adminApi.user(id), [id])
+  const { data, loading, error, reload } = useLoad(() => adminApi.user(id), id)
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
@@ -339,7 +342,7 @@ function Users({ notify }) {
   const [q, setQ] = useState('')
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState(null)
-  const list = useLoad(() => adminApi.users(query), [query])
+  const list = useLoad(() => adminApi.users(query), query)
   const users = list.data?.users ?? []
   return (
     <div className="adm-two" style={{ display: 'grid', gridTemplateColumns: selected ? 'minmax(260px, 340px) 1fr' : '1fr', gap: 16, alignItems: 'start' }}>
@@ -373,7 +376,7 @@ function Users({ notify }) {
 }
 
 function Stuck({ notify, onChanged }) {
-  const { data, loading, error, reload } = useLoad(() => adminApi.stuck(), [])
+  const { data, loading, error, reload } = useLoad(() => adminApi.stuck())
   const [busy, setBusy] = useState(null)
   const items = data?.generations ?? []
 
@@ -418,7 +421,7 @@ export function Admin() {
   const [waited, setWaited] = useState(false)
   const [toast, setToast] = useState(null)
   const uid = user?.id ?? null
-  const stats = useLoad(() => (uid ? adminApi.stats() : Promise.resolve(null)), [uid])
+  const stats = useLoad(() => (uid ? adminApi.stats() : Promise.resolve(null)), uid ?? '')
 
   useEffect(() => { const t = setTimeout(() => setWaited(true), 1500); return () => clearTimeout(t) }, [])
   useEffect(() => {
