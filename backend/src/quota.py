@@ -41,3 +41,10 @@ def allow_limited_analysis(uid, ip):
 
 def allow_contact() -> bool:
     return _counter.hit("contact-global", CONTACT_PER_DAY)
+
+
+def allow_unverified_contact(ip) -> bool:
+    hour = datetime.now(timezone.utc).strftime("%Y%m%d%H")
+    if not _counter.hit(f"contact-unv:{ip}:{hour}", 1):
+        return False
+    return _counter.hit("contact-unv-global", 20)

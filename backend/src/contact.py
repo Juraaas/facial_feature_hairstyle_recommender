@@ -96,9 +96,10 @@ def contact(request: Request, body: ContactBody, user=Depends(get_current_user))
     if ts == "failed":
         raise _err("CAPTCHA_FAILED", "Bot verification failed", 400)
     if ts == "unavailable":
-        raise _err("CAPTCHA_UNAVAILABLE", "Verification service is temporarily unavailable", 503)
-    if not quota.allow_contact():
-        raise _err("CAPACITY_REACHED", "The contact form is temporarily unavailable", 503)
+        if os.getenv("TURNSTILE_FAIL_OPEN") == "1" and quota.allow_unverified_contact(ip):
+            log.warning("CONTACT_UNVERIFIED accepted while Turnstile is unreachable")
+        else:
+            raise _err("CAPTCHA_UNAVAILABLE", "Verification service is temporarily unavailable", 503)
 
     key = os.getenv("RESEND_API_KEY")
     if not key:

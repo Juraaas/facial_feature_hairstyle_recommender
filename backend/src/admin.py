@@ -1,4 +1,4 @@
-import re, os, time, httpx
+import re, os, time, httpx, socket
 from datetime import datetime, timedelta, timezone
 from typing import Literal, Optional
 from uuid import UUID, uuid4
@@ -9,6 +9,7 @@ from src.auth import require_auth, get_supabase
 from src.generations import finish_generation
 from src.limits import limiter, client_ip, TRUSTED_PROXY_HOPS
 from src.logger import get_logger
+
 
 log = get_logger(__name__)
 router = APIRouter(prefix="/admin")
@@ -340,22 +341,51 @@ def sentry_test(kind: Literal["basic", "critical", "groq"] = "basic", admin=Depe
     raise RuntimeError("SENTRY_TEST unhandled exception")
 
 
+def _http_probe(url: str, ipv4_only: bool):
+    t0 = time.perf_counter()
+    try:
+        transport = httpx.HTTPTransport(local_address="0.0.0.0") if ipv4_only else None
+        with httpx.Client(timeout=httpx.Timeout(10.0, connect=8.0), transport=transport) as c:
+            r = c.get(url)
+        return {"ms": round((time.perf_counter() - t0) * 1000), "status": r.status_code}
+    except Exception as e:
+        return {"error": repr(e)[:160]}
+
+
+def _tcp_probe(host: str):
+    try:
+        infos = socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP)
+    except Exception as e:
+        return {"dns_error": repr(e)[:160]}
+    out = {}
+    for _, _, _, _, sa in infos:
+        ip = sa[0]
+        if ip in out:
+            continue
+        t0 = time.perf_counter()
+        try:
+            with socket.create_connection((ip, 443), timeout=5):
+                out[ip] = f"ok {round((time.perf_counter() - t0) * 1000)} ms"
+        except Exception as e:
+            out[ip] = f"{type(e).__name__}: {e}"[:90]
+    return out
+
+
 @router.get("/net-check")
 def net_check(admin=Depends(require_admin)):
-    hosts = {
+    targets = {
         "turnstile": "https://challenges.cloudflare.com/turnstile/v0/siteverify",
         "resend": "https://api.resend.com",
         "supabase": os.environ.get("SUPABASE_URL", ""),
     }
     out = {}
-    for name, url in hosts.items():
-        runs = []
-        for _ in range(3):
-            t0 = time.perf_counter()
-            try:
-                httpx.get(url, timeout=15)
-                runs.append(round((time.perf_counter() - t0) * 1000))
-            except Exception as e:
-                runs.append(type(e).__name__)
-        out[name] = runs
+    for name, url in targets.items():
+        if not url:
+            continue
+        host = url.split("//", 1)[1].split("/", 1)[0]
+        out[name] = {
+            "tcp": _tcp_probe(host),
+            "http_default": _http_probe(url, False),
+            "http_ipv4_only": _http_probe(url, True),
+        }
     return out
