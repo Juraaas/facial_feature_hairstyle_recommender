@@ -124,8 +124,12 @@ export function Landing() {
   const [demoGender, setDemoGender] = useState('Man')
   const demoCases = demoGender === 'Man' ? DEMO_CASES_MAN : DEMO_CASES_WOMAN
 
-  const footerLink = { ffontSize: 11, color: 'var(--text-hint)', textDecoration: 'none', fontFamily: 'var(--font-mono)', transition: 'color .15s' }
-  const hoverOn = e => { e.currentTarget.style.color = 'var(--text-muted)' }
+  const footerLink = {
+    fontFamily: 'var(--font-body)', fontSize: 12, fontWeight: 400, lineHeight: 1.4,
+    letterSpacing: 'normal', textTransform: 'none', textDecoration: 'none',
+    color: 'var(--text-hint)', transition: 'color .15s',
+  }
+  const hoverOn  = e => { e.currentTarget.style.color = 'var(--text-muted)' }
   const hoverOff = e => { e.currentTarget.style.color = 'var(--text-hint)' }
 
   return (
