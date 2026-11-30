@@ -51,31 +51,32 @@ class ContactBody(BaseModel):
 
 
 TURNSTILE_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
-_ts_client = httpx.Client(timeout=httpx.Timeout(10.0, connect=8.0))
+_ts_client = httpx.Client(
+    timeout=httpx.Timeout(10.0, connect=8.0),
+    transport=httpx.HTTPTransport(local_address="0.0.0.0", retries=2),
+)
+
 
 
 def verify_turnstile(token: str, ip: str) -> str:
     secret = os.getenv("TURNSTILE_SECRET_KEY")
     if not secret:
-        return "ok"
+        return "ok" 
     if not token:
         return "failed"
-    last = None
-    for attempt in range(2):
-        try:
-            r = _ts_client.post(TURNSTILE_URL, data={"secret": secret, "response": token, "remoteip": ip})
-            data = r.json()
-            if not data.get("success"):
-                log.info("TURNSTILE_REJECTED codes=%s", data.get("error-codes"))
-            return "ok" if data.get("success") else "failed"
-        except (httpx.ConnectTimeout, httpx.ConnectError) as e:
-            last = e
-            log.warning("TURNSTILE_CONNECT_RETRY attempt=%s error=%s", attempt + 1, type(e).__name__)
-        except Exception:
-            log.exception("TURNSTILE_VERIFY_ERROR")
-            return "unavailable"
-    log.error("TURNSTILE_UNAVAILABLE after retries: %s", type(last).__name__)
-    return "unavailable"
+    try:
+        r = _ts_client.post(TURNSTILE_URL, data={"secret": secret, "response": token, "remoteip": ip})
+        data = r.json()
+    except (httpx.ConnectTimeout, httpx.ConnectError) as e:
+        log.error("TURNSTILE_UNREACHABLE error=%r", e)
+        return "unavailable"
+    except Exception:
+        log.exception("TURNSTILE_VERIFY_ERROR")
+        return "unavailable"
+    if not data.get("success"):
+        log.info("TURNSTILE_REJECTED codes=%s", data.get("error-codes"))
+        return "failed"
+    return "ok"
 
 
 @router.post("/contact")
