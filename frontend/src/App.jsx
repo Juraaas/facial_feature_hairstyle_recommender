@@ -93,9 +93,12 @@ function App() {
   useEffect(() => {
     if (!uid) return
     let cancelled = false
-    refreshMe().finally(() => { if (!cancelled) setCheckedUid(uid) })
+    fetchMe()
+      .then(data => { if (!cancelled) setMe(data) })
+      .catch(e => console.error('fetchMe failed', e))
+      .finally(() => { if (!cancelled) setCheckedUid(uid) })
     return () => { cancelled = true }
-  }, [uid, refreshMe])
+  }, [uid])
 
   useEffect(() => {
     if (paymentStatus !== 'success' || !uid || paymentDone) return

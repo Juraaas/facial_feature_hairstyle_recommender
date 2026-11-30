@@ -90,22 +90,29 @@ function Empty({ children }) {
 }
 
 function useLoad(fn, key = '') {
-  const [state, setState] = useState({ data: null, loading: true, error: null })
+  const [tick, setTick] = useState(0)
+  const token = `${key}#${tick}`
+  const [result, setResult] = useState({ token: null, key: null, data: null, error: null })
   const fnRef = useRef(fn)
-  useEffect(() => { fnRef.current = fn }) 
+  useEffect(() => { fnRef.current = fn })
 
-  const run = useCallback(async () => {
-    setState(s => ({ ...s, loading: true, error: null }))
-    try {
-      const data = await fnRef.current()
-      setState({ data, loading: false, error: null })
-    } catch (e) {
-      setState({ data: null, loading: false, error: parseError(e) })
-    }
-  }, [])
+  useEffect(() => {
+    let cancelled = false
+    Promise.resolve()
+      .then(() => fnRef.current())
+      .then(data => { if (!cancelled) setResult({ token, key, data, error: null }) })
+      .catch(e => { if (!cancelled) setResult({ token, key, data: null, error: parseError(e) }) })
+    return () => { cancelled = true }
+  }, [token, key])
 
-  useEffect(() => { run() }, [run, key])
-  return { ...state, reload: run }
+  const reload = useCallback(() => setTick(t => t + 1), [])
+  const current = result.token === token
+  return {
+    data: result.key === key ? result.data : null,
+    loading: !current,
+    error: current ? result.error : null,
+    reload,
+  }
 }
 
 function Stat({ title, value, sub, tone }) {
