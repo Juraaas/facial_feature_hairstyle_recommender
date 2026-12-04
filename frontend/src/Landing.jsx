@@ -6,6 +6,7 @@ import { btnAccent, btnOutline, sectionH2 } from './styles/shared'
 import { Camera, ScanFace, Scissors, Ruler, Waves, BarChart2, Lightbulb, ArrowRight, Mars, Venus, Mail } from 'lucide-react'
 import { NavBar } from './components/NavBar'
 import { ContactLink } from './components/ContactLink'
+import { useSeo } from './hooks/useSeo'
 
 const API_URL = import.meta.env.VITE_API_URL
 const DEMO_CASES_MAN = [
