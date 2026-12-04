@@ -118,6 +118,7 @@ export function Landing() {
   const { i18n } = useTranslation()
   const navigate  = useNavigate()
   const pl = i18n.language === 'pl'
+  useSeo({ title: pl ? 'Stylizzer: fryzura dopasowana do kształtu Twojej twarzy' : 'Stylizzer: the hairstyle that fits your face shape', description: pl ? 'Wgraj zdjęcie i sprawdź, jakie fryzury pasują do proporcji Twojej twarzy. Analiza AI, sugestie koloru włosów i podgląd fryzury na Twoim zdjęciu. Pierwsza analiza gratis.' : 'Upload a photo and see which hairstyles fit your facial proportions. AI analysis, hair colour suggestions and a preview on your own photo. First analysis free.', path: '/' })
   const [dark] = useDarkMode()
 
   const t = (en, plStr) => pl ? plStr : en

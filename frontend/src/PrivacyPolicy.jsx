@@ -3,12 +3,14 @@ import { useNavigate } from 'react-router-dom'
 import { useDarkMode } from './hooks/useDarkMode'
 import { ArrowLeft } from 'lucide-react'
 import { btnOutline } from './styles/shared'
+import { useSeo } from './hooks/useSeo'
 
 const LAST_UPDATED = '25 listopada 2026'
 const LAST_UPDATED_EN = 'November 25, 2026'
 const CONTACT_EMAIL = 'contact@stylizzer.app'
 
 export function PrivacyPolicy() {
+  useSeo({ title: 'Polityka Prywatności / Privacy Policy · Stylizzer', path: '/privacy' })
   const { i18n } = useTranslation()
   const navigate  = useNavigate()
   const pl = i18n.language === 'pl'

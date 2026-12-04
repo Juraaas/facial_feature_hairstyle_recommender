@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from './hooks/useAuth'
 import { useDarkMode } from './hooks/useDarkMode'
 import { adminApi, parseError } from './api/client'
+import { useSeo } from './hooks/useSeo'
 
 const fmt = iso => iso
   ? new Date(iso).toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
@@ -424,6 +425,7 @@ function Stuck({ notify, onChanged }) {
 export function Admin() {
   const { user } = useAuth()
   const [dark] = useDarkMode()
+  useSeo({ title: 'Admin · Stylizzer', path: '/admin', noindex: true })
   const [tab, setTab] = useState('overview')
   const [waited, setWaited] = useState(false)
   const [toast, setToast] = useState(null)
