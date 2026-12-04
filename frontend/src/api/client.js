@@ -179,8 +179,9 @@ export const adminApi = {
 }
 
 export async function sendContact(payload) {
-  const headers = { ...(await getAuthHeaders()), 'Content-Type': 'application/json' }
-  const res = await safeFetch(`${BASE}/contact`, { method: 'POST', headers, body: JSON.stringify(payload) })
+  const res = await safeFetch('/api/contact', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+  })
   if (!res.ok) throw await apiError(res)
   return readJson(res)
 }
