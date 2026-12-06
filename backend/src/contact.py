@@ -52,8 +52,8 @@ class ContactBody(BaseModel):
 
 TURNSTILE_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
 _ts_client = httpx.Client(
-    timeout=httpx.Timeout(10.0, connect=8.0),
-    transport=httpx.HTTPTransport(local_address="0.0.0.0", retries=2),
+    timeout=httpx.Timeout(12.0, connect=5.0),
+    transport=httpx.HTTPTransport(retries=3),
 )
 
 
