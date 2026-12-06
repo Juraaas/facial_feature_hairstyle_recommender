@@ -47,7 +47,10 @@ export default async function handler(req, res) {
   const secret = process.env.TURNSTILE_SECRET_KEY
   if (secret) {
     const token = String(b.turnstile_token || '')
-    if (!token) return fail(res, 400, 'CAPTCHA_FAILED')
+    if (!token) {
+      console.warn('TURNSTILE_NO_TOKEN')
+      return res.status(400).json({ code: 'CAPTCHA_FAILED', message: 'CAPTCHA_FAILED', cf: ['no-token-sent'] })
+    }
     try {
       const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
         method: 'POST',
@@ -56,7 +59,11 @@ export default async function handler(req, res) {
         signal: AbortSignal.timeout(4000),
       })
       const data = await r.json()
-      if (!data.success) return fail(res, 400, 'CAPTCHA_FAILED')
+      if (!data.success) {
+        const codes = data['error-codes'] || []
+        console.warn('TURNSTILE_REJECTED', JSON.stringify(codes), 'hostname', data.hostname || '-')
+        return res.status(400).json({ code: 'CAPTCHA_FAILED', message: 'CAPTCHA_FAILED', cf: codes })
+      }
     } catch (e) {
       console.error('TURNSTILE_UNREACHABLE', e?.name)
       return fail(res, 503, 'CAPTCHA_UNAVAILABLE')
