@@ -154,3 +154,6 @@ class FaceGeometry:
         
         chin = self.chin()
         return self.dist(glabella, nose_base) / self.dist(glabella, chin)
+
+    def core_ratio(self):
+        return abs(self.chin()[1] - self.brow_line_y()) / self.face_width()

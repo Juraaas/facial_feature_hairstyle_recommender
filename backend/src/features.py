@@ -29,4 +29,5 @@ def extract_features(landmarks, hairline_y=None):
         "middle_third": m,
         "lower_third": l,
         "thirds_balance": thirds_balance,
+        "core_ratio": geo.core_ratio(),
     }

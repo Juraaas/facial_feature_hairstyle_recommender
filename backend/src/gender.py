@@ -18,7 +18,9 @@ def get_app():
 def detect_gender(img) -> str:
     try:
         app = get_app()
-        faces = app.get(img)
+        pad = int(0.30 * min(img.shape[:2]))
+        padded = cv2.copyMakeBorder(img, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=(127, 127, 127))
+        faces = app.get(padded)
         if not faces:
             return None
         face = max(faces, key=lambda f: (f.bbox[2] - f.bbox[0]) * (f.bbox[3] - f.bbox[1]))

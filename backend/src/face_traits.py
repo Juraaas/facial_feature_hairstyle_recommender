@@ -1,150 +1,98 @@
-THRESHOLDS = {
-    "Man": {
-        "face_ratio": {"long": 1.386, "short": 1.215},
-        "jaw_ratio": {"wide": 0.825, "narrow": 0.79},
-        "jaw_to_height": {"high": 0.66,  "low": 0.58},
-        "cheekbone_to_jaw": {"triangle": 1.26, "square": 1.2},
-        "eye_ratio": {"wide": 0.64,  "close": 0.6},
-        "lip_ratio": {"wide": 0.43,  "narrow": 0.357},
-        "nose_position": {"lower": 0.43,"upper": 0.37},
-        "lower_face_ratio": {"long": 0.316, "short": 0.268},
-        "chin_prominence": {"prom": 0.219, "rec": 0.173},
-        "symmetry": {"high": 0.055, "medium": 0.22},
-        "upper_third": {"high": 0.356, "low": 0.286},
-    },
-    "Woman": {
-        "face_ratio": {"long": 1.3, "short": 1.085},
-        "jaw_ratio": {"wide": 0.81, "narrow": 0.774},
-        "jaw_to_height": {"high": 0.735, "low": 0.61},
-        "cheekbone_to_jaw": {"triangle": 1.3, "square": 1.23},
-        "eye_ratio": {"wide": 0.66,  "close": 0.62},
-        "lip_ratio": {"wide": 0.457,  "narrow": 0.36},
-        "nose_position": {"lower": 0.45, "upper": 0.39},
-        "lower_face_ratio": {"long": 0.348, "short": 0.28},
-        "chin_prominence":  {"prom": 0.25,  "rec": 0.2},
-        "symmetry": {"high": 0.067, "medium": 0.277},
-        "upper_third": {"high": 0.325, "low": 0.195},
-    },
-}
+from src import calibration as cal
 
-def interpret_face(features, gender="Man"):
-    t = THRESHOLDS.get(gender, THRESHOLDS["Man"])
-    traits = {}
+CLASS_AT = 0.5
+VIS_START, VIS_FULL = 0.26, 0.38
 
-    fr = features["face_ratio"]
-    if fr > t["face_ratio"]["long"]:
-        traits["face_length"] = "long"
-    elif fr < t["face_ratio"]["short"]:
-        traits["face_length"] = "short"
+
+def _anchors(gender, feature):
+    table = cal.ANCHORS.get(gender) or cal.ANCHORS["Man"]
+    return table[feature]
+
+
+def _ramp(x, start, full):
+    if full == start:
+        return 0.0
+    return min(1.0, max(0.0, (x - start) / (full - start)))
+
+
+def _two_sided(x, a):
+    return _ramp(x, a["p50"], a["p90"]) - _ramp(x, a["p50"], a["p10"])
+
+
+def _cls(s, pos, neg, neutral):
+    if s >= CLASS_AT:
+        return pos
+    if s <= -CLASS_AT:
+        return neg
+    return neutral
+
+
+def _band(x, a, hi, lo, mid):
+    return hi if x > a["p75"] else lo if x < a["p25"] else mid
+
+
+def neutral_hairline_y(brow_y, chin_y, gender):
+    u = _anchors(gender, "upper_third")["p50"]
+    return float(brow_y - (u / (1.0 - u)) * (chin_y - brow_y))
+
+
+def interpret_face(features, gender="Man", hairline_known=True):
+    g = gender if gender in cal.ANCHORS else "Man"
+    f = features
+    core = f.get("core_ratio")
+    if core is None:
+        core = f["face_ratio"] * (1.0 - f["upper_third"])
+
+    traits, sig = {}, {}
+
+    sig["face_length"] = _two_sided(core, _anchors(g, "core_ratio"))
+    traits["face_length"] = _cls(sig["face_length"], "long", "short", "balanced")
+
+    sig["jaw"] = _two_sided(f["jaw_ratio"], _anchors(g, "jaw_ratio"))
+    traits["jaw"] = _cls(sig["jaw"], "wide", "narrow", "normal")
+
+    sig["lower_face"] = _two_sided(f["lower_face_ratio"], _anchors(g, "lower_face_ratio"))
+    traits["lower_face"] = _cls(sig["lower_face"], "long", "short", "normal")
+
+    sig["chin"] = _two_sided(f["chin_prominence"], _anchors(g, "chin_prominence"))
+    traits["chin"] = _cls(sig["chin"], "prominent", "recessed", "normal")
+
+    if hairline_known:
+        visible = f["upper_third"] * f["face_ratio"]
+        conf = _ramp(visible, VIS_START, VIS_FULL)
+        sig["forehead"] = _two_sided(f["upper_third"], _anchors(g, "upper_third")) * conf
     else:
-        traits["face_length"] = "balanced"
+        sig["forehead"] = 0.0
+    traits["forehead"] = _cls(sig["forehead"], "high", "low", "normal")
 
-    jr = features["jaw_ratio"]
-    if jr > t["jaw_ratio"]["wide"]:
-        traits["jaw"] = "wide"
-    elif jr < t["jaw_ratio"]["narrow"]:
-        traits["jaw"] = "narrow"
-    else:
-        traits["jaw"] = "normal"
+    a = _anchors(g, "eye_ratio")
+    sig["eyes"] = _ramp(f["eye_ratio"], a["p50"], a["p10"])
+    traits["eyes"] = ("close" if sig["eyes"] >= CLASS_AT
+                      else "wide" if _ramp(f["eye_ratio"], a["p50"], a["p90"]) >= CLASS_AT else "normal")
 
-    jh = features["jaw_to_height"]
-    if jh > t["jaw_to_height"]["high"]:
-        traits["jaw_height"] = "high"
-    elif jh < t["jaw_to_height"]["low"]:
-        traits["jaw_height"] = "low"
-    else:
-        traits["jaw_height"] = "normal"
+    a = _anchors(g, "symmetry")
+    sig["symmetry"] = _ramp(f["symmetry"], a["p50"], a["p90"])
+    traits["symmetry"] = "low" if sig["symmetry"] >= CLASS_AT else ("high" if f["symmetry"] < a["p25"] else "medium")
 
-    er = features["eye_ratio"]
-    if er > t["eye_ratio"]["wide"]:
-        traits["eyes"] = "wide"
-    elif er < t["eye_ratio"]["close"]:
-        traits["eyes"] = "close"
-    else:
-        traits["eyes"] = "normal"
+    traits["jaw_height"] = _band(f["jaw_to_height"], _anchors(g, "jaw_to_height"), "high", "low", "normal")
+    traits["lips"] = _band(f["lip_ratio"], _anchors(g, "lip_ratio"), "wide", "narrow", "normal")
+    traits["nose"] = _band(f["nose_position"], _anchors(g, "nose_position"), "upper-dominant", "lower-dominant", "balanced")
+    traits["face_shape_type"] = _band(f["cheekbone_to_jaw"], _anchors(g, "cheekbone_to_jaw"), "triangle", "square", "oval")
 
-    lr = features["lip_ratio"]
-    if lr > t["lip_ratio"]["wide"]:
-        traits["lips"] = "wide"
-    elif lr < t["lip_ratio"]["narrow"]:
-        traits["lips"] = "narrow"
-    else:
-        traits["lips"] = "normal"
-
-    np_ = features["nose_position"]
-    if np_ > t["nose_position"]["lower"]:
-        traits["nose"] = "lower-dominant"
-    elif np_ < t["nose_position"]["upper"]:
-        traits["nose"] = "upper-dominant"
-    else:
-        traits["nose"] = "balanced"
-
-    lfr = features["lower_face_ratio"]
-    if lfr > t["lower_face_ratio"]["long"]:
-        traits["lower_face"] = "long"
-    elif lfr < t["lower_face_ratio"]["short"]:
-        traits["lower_face"] = "short"
-    else:
-        traits["lower_face"] = "normal"
-
-    cp = features["chin_prominence"]
-    if cp > t["chin_prominence"]["prom"]:
-        traits["chin"] = "prominent"
-    elif cp < t["chin_prominence"]["rec"]:
-        traits["chin"] = "recessed"
-    else:
-        traits["chin"] = "normal"
-
-    sym = features["symmetry"]
-    if sym < t["symmetry"]["high"]:
-        traits["symmetry"] = "high"
-    elif sym < t["symmetry"]["medium"]:
-        traits["symmetry"] = "medium"
-    else:
-        traits["symmetry"] = "low"
-
-    ut = features["upper_third"]
-    if ut > t["upper_third"]["high"]:
-        traits["forehead"] = "high"
-    elif ut < t["upper_third"]["low"]:
-        traits["forehead"] = "low"
-    else:
-        traits["forehead"] = "normal"
-
-    ctj = features["cheekbone_to_jaw"]
-    if ctj > t["cheekbone_to_jaw"]["triangle"]:
-        traits["face_shape_type"] = "triangle"
-    elif ctj < t["cheekbone_to_jaw"]["square"]:
-        traits["face_shape_type"] = "square"
-    else:
-        traits["face_shape_type"] = "oval"
-
-    u = features["upper_third"]
-    m = features["middle_third"]
-    l = features["lower_third"]
-
+    u, m, l = f["upper_third"], f["middle_third"], f["lower_third"]
     thirds = {"upper": u, "middle": m, "lower": l}
     dominant = max(thirds, key=thirds.get)
-    dominant_val = thirds[dominant]
-
-    traits["dominant_third"] = dominant if dominant_val > 0.38 else "balanced"
-
+    traits["dominant_third"] = dominant if thirds[dominant] > 0.38 else "balanced"
     if u > 0.35 and l < 0.34:
         traits["thirds_vertical"] = "top_heavy"
     elif u < 0.27 and l > 0.38:
         traits["thirds_vertical"] = "bottom_heavy"
     else:
         traits["thirds_vertical"] = "balanced"
-
     max_dev = max(abs(u - 0.333), abs(m - 0.333), abs(l - 0.333))
-    if max_dev < 0.05:
-        traits["thirds_balance"] = "balanced"
-    elif max_dev < 0.10:
-        traits["thirds_balance"] = "slight_imbalance"
-    else:
-        traits["thirds_balance"] = "imbalanced"
+    traits["thirds_balance"] = "balanced" if max_dev < 0.05 else "slight_imbalance" if max_dev < 0.10 else "imbalanced"
 
+    traits.update({f"sig_{k}": round(float(v), 4) for k, v in sig.items()})
     traits.setdefault("hair_type", None)
-    traits.setdefault("hairline",  None)
-
+    traits.setdefault("hairline", None)
     return traits

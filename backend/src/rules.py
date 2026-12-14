@@ -1,24 +1,28 @@
+import math
+
 STRONG = 3
 MEDIUM = 2
 WEAK = 1
-
+CAP = 5.0
 FEMALE_DIMS = {"layers", "updo", "curtain_fringe"}
+
 
 def _base_scores(gender):
     scores = {
-        "volume_top":   0,
-        "volume_sides": 0,
-        "longer_hair":  0,
-        "fringe":       0,
-        "clean_lines":  0,
-        "textured_top": 0,
-        "soft_texture": 0,
+        "volume_top": 0.0,
+        "volume_sides": 0.0,
+        "longer_hair": 0.0,
+        "fringe": 0.0,
+        "clean_lines": 0.0,
+        "textured_top": 0.0,
+        "soft_texture": 0.0,
     }
     if gender == "Woman":
-        scores.update({"layers": 0, "updo": 0, "curtain_fringe": 0})
+        scores.update({"layers": 0.0, "updo": 0.0, "curtain_fringe": 0.0})
     else:
-        scores["short_sides"] = 0
+        scores["short_sides"] = 0.0
     return scores
+
 
 def _snapshot_scores(scores):
     return dict(scores)
@@ -32,328 +36,209 @@ def _score_delta(before, after):
     }
 
 
+def _sig(traits, key, pos, neg=None):
+    v = traits.get(f"sig_{key}")
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        return float(v)
+    c = traits.get(key)
+    if c == pos:
+        return 1.0
+    if neg is not None and c == neg:
+        return -1.0
+    return 0.0
+
+
 def apply_rules(traits, gender="Man", debug=False):
-    scores = _base_scores(gender)
-    is_female = gender == "Woman"
+    sc = _base_scores(gender)
+    F = gender == "Woman"
 
-    if traits.get("face_length") == "long":
-        scores["volume_sides"] += STRONG
-        scores["fringe"] += STRONG
-        scores["volume_top"] -= MEDIUM
-        scores["longer_hair"] -= MEDIUM if not is_female else WEAK
-        if is_female:
-            scores["curtain_fringe"] += MEDIUM
-            scores["layers"] += MEDIUM
-            scores["updo"] -= MEDIUM
-    
-    elif traits.get("face_length") == "short":
-        scores["volume_top"] += STRONG
-        scores["longer_hair"] += MEDIUM if not is_female else STRONG
-        scores["fringe"] -= WEAK
-        scores["volume_sides"] -= WEAK
-        if is_female:
-            scores["updo"] += MEDIUM
+    def add(dim, w):
+        sc[dim] += w
 
-    if traits.get("jaw") == "wide":
-        scores["soft_texture"] += MEDIUM
-        scores["longer_hair"] += WEAK if not is_female else MEDIUM
-        scores["clean_lines"] -= WEAK
-        scores["volume_sides"] -= MEDIUM
-        if is_female:
-            scores["layers"] += WEAK
-            scores["curtain_fringe"] += WEAK
-        else:
-            scores["volume_top"] += WEAK
-            scores["short_sides"] -= MEDIUM
+    fl = _sig(traits, "face_length", "long", "short")
+    L, S = max(fl, 0.0), max(-fl, 0.0)
+    jw = _sig(traits, "jaw", "wide", "narrow")
+    W, N = max(jw, 0.0), max(-jw, 0.0)
+    fh = _sig(traits, "forehead", "high", "low")
+    H, Lw = max(fh, 0.0), max(-fh, 0.0)
+    ch = _sig(traits, "chin", "prominent", "recessed")
+    P, R = max(ch, 0.0), max(-ch, 0.0)
+    lf = _sig(traits, "lower_face", "long", "short")
+    LL, LS = max(lf, 0.0), max(-lf, 0.0)
+    ec = max(_sig(traits, "eyes", "close"), 0.0)
+    asym = max(_sig(traits, "symmetry", "low"), 0.0)
 
-    elif traits.get("jaw") == "narrow":
-        scores["volume_sides"] += STRONG
-        scores["soft_texture"] += WEAK
-        if is_female:
-            scores["layers"] += WEAK
+    add("volume_sides", STRONG * L - WEAK * S)
+    add("fringe", STRONG * L - WEAK * S)
+    add("volume_top", -MEDIUM * L + STRONG * S)
+    add("longer_hair", -(WEAK if F else MEDIUM) * L + (STRONG if F else MEDIUM) * S)
+    if F:
+        add("curtain_fringe", MEDIUM * L)
+        add("layers", MEDIUM * L)
+        add("updo", -MEDIUM * L + MEDIUM * S)
 
-    if traits.get("jaw_height") == "high":
-        scores["longer_hair"] += WEAK
-        scores["volume_top"] -= WEAK
-        if is_female:
-            scores["layers"] += WEAK
-        else:
-            scores["soft_texture"] += WEAK
+    add("soft_texture", MEDIUM * W + WEAK * N)
+    add("longer_hair", (MEDIUM if F else WEAK) * W)
+    add("clean_lines", -WEAK * W)
+    add("volume_sides", -MEDIUM * W + STRONG * N)
+    if F:
+        add("layers", WEAK * W + WEAK * N)
+        add("curtain_fringe", WEAK * W)
+    else:
+        add("volume_top", WEAK * W)
 
-    elif traits.get("jaw_height") == "low":
-        scores["volume_top"] += MEDIUM
-        scores["fringe"] += WEAK
-        scores["longer_hair"] -= WEAK
+    add("volume_sides", WEAK * ec)
 
-    if traits.get("eyes") == "wide":
-        scores["clean_lines"] += MEDIUM
-        scores["volume_top"] += WEAK
+    add("soft_texture", WEAK * LL)
+    add("clean_lines", WEAK * LS)
+    add("longer_hair", -WEAK * LS)
+    if F:
+        add("layers", WEAK * LL)
+    else:
+        add("short_sides", -WEAK * LL)
 
-    elif traits.get("eyes") == "close":
-        scores["volume_sides"] += MEDIUM
-        scores["fringe"] -= WEAK
-        if is_female:
-            scores["curtain_fringe"] += MEDIUM
-        else:
-            scores["soft_texture"] += WEAK
+    add("soft_texture", MEDIUM * P)
+    add("longer_hair", WEAK * P - WEAK * R)
+    add("clean_lines", -WEAK * P + WEAK * R)
+    if F:
+        add("layers", WEAK * P)
+        add("updo", WEAK * R)
+    else:
+        add("textured_top", WEAK * P - WEAK * R)
 
-    if traits.get("lips") == "wide":
-        scores["soft_texture"] += WEAK
-        scores["clean_lines"] -= WEAK
+    add("fringe", STRONG * H - STRONG * Lw)
+    add("volume_top", -MEDIUM * H + WEAK * Lw)
+    if F:
+        add("curtain_fringe", WEAK * H - WEAK * Lw)
+        add("updo", -WEAK * H + WEAK * Lw)
+    else:
+        add("textured_top", WEAK * Lw)
 
-    elif traits.get("lips") == "narrow":
-        scores["clean_lines"] += WEAK
+    ht = traits.get("hair_type")
+    if ht == "curly":
+        add("soft_texture", MEDIUM)
+        add("textured_top", MEDIUM)
+        add("clean_lines", -WEAK)
+        add("longer_hair", -WEAK)
+    elif ht == "straight":
+        add("clean_lines", WEAK)
+    elif ht == "wavy":
+        add("soft_texture", WEAK)
+        add("longer_hair", WEAK)
+    elif ht == "coily":
+        add("soft_texture", STRONG)
+        add("textured_top", MEDIUM)
+        add("volume_top", WEAK)
+        add("clean_lines", -WEAK)
+        add("longer_hair", -WEAK)
 
-    if traits.get("nose") == "upper-dominant":
-        scores["fringe"] += MEDIUM
-        scores["volume_top"] -= MEDIUM
-        if is_female:
-            scores["curtain_fringe"] += WEAK
-        else:
-            scores["volume_sides"] += WEAK
-
-    elif traits.get("nose") == "lower-dominant":
-        scores["volume_top"] += MEDIUM
-        scores["fringe"] -= WEAK
-        if is_female:
-            scores["updo"] += WEAK
-        else:
-            scores["longer_hair"] += WEAK
-
-    if traits.get("lower_face") == "long":
-        scores["soft_texture"] += MEDIUM
-        if is_female:
-            scores["layers"] += WEAK
-        else:
-            scores["short_sides"] -= WEAK
-
-    elif traits.get("lower_face") == "short":
-        scores["clean_lines"] += WEAK
-        scores["longer_hair"] -= WEAK
-
-    if traits.get("chin") == "prominent":
-        scores["soft_texture"] += MEDIUM
-        scores["longer_hair"] += WEAK
-        scores["clean_lines"] -= WEAK
-        if is_female:
-            scores["layers"] += WEAK
-        else:
-            scores["textured_top"] += WEAK
-
-    elif traits.get("chin") == "recessed":
-        scores["clean_lines"] += WEAK
-        scores["longer_hair"] -= WEAK
-        if is_female:
-            scores["updo"] += WEAK
-        else:
-            scores["textured_top"] -= WEAK
-
-    if traits.get("face_shape_type") == "triangle":
-        scores["volume_top"] += MEDIUM
-        scores["fringe"] += WEAK
-        if is_female:
-            scores["layers"] += WEAK
-            scores["curtain_fringe"] += WEAK
-
-    elif traits.get("face_shape_type") == "square":
-        scores["soft_texture"] += MEDIUM
-        scores["clean_lines"] -= WEAK
-        if is_female:
-            scores["curtain_fringe"] += WEAK
-
-    if traits.get("forehead") == "high":
-        scores["fringe"] += STRONG
-        scores["volume_top"] -= MEDIUM
-        if is_female:
-            scores["curtain_fringe"] += WEAK
-            scores["updo"] -= WEAK
-
-    elif traits.get("forehead") == "low":
-        scores["fringe"] -= STRONG
-        scores["volume_top"] += WEAK
-        if is_female:
-            scores["updo"] += WEAK
-            scores["curtain_fringe"] -= WEAK
-        else:
-            scores["textured_top"] += WEAK
-
-    if traits.get("thirds_balance") == "imbalanced":
-        scores["soft_texture"] += WEAK
-        scores["clean_lines"] -= WEAK
-        if is_female:
-            scores["layers"] += WEAK
-
-    if traits.get("dominant_third") == "upper":
-        scores["fringe"] += MEDIUM
-        scores["volume_top"] -= MEDIUM
-        if is_female:
-            scores["curtain_fringe"] += WEAK
-            scores["updo"] -= WEAK
-        else:
-            scores["volume_sides"] += WEAK
-
-    elif traits.get("dominant_third") == "lower":
-        scores["volume_top"] += MEDIUM
-        scores["fringe"] -= WEAK
-        if is_female:
-            scores["updo"] += WEAK
-
-    elif traits.get("dominant_third") == "middle":
-        scores["fringe"] += WEAK
-        if is_female:
-            scores["curtain_fringe"] += WEAK
-
-    if traits.get("hair_type") == "curly":
-        scores["soft_texture"] += MEDIUM
-        scores["textured_top"] += MEDIUM
-        scores["clean_lines"] -= WEAK
-        scores["longer_hair"] -= WEAK
-
-    elif traits.get("hair_type") == "straight":
-        scores["clean_lines"] += WEAK
-        scores["longer_hair"] += WEAK
-
-    elif traits.get("hair_type") == "wavy":
-        scores["soft_texture"] += WEAK
-        scores["longer_hair"] += WEAK
-
-    elif traits.get("hair_type") == "coily":
-        scores["soft_texture"] += STRONG
-        scores["textured_top"] += MEDIUM
-        scores["volume_top"] += WEAK
-        scores["clean_lines"] -= MEDIUM
-        scores["longer_hair"] -= WEAK
-
-    if traits.get("hairline") == "receding":
-        scores["textured_top"] += WEAK
-        scores["fringe"] -= STRONG
-        scores["volume_top"] -= WEAK
-
-    elif traits.get("hairline") == "uneven":
-        scores["fringe"] -= MEDIUM
-        scores["soft_texture"] += WEAK
+    hl = traits.get("hairline")
+    if hl == "receding":
+        add("textured_top", WEAK)
+        add("fringe", -STRONG)
+        add("volume_top", -WEAK)
+    elif hl == "uneven":
+        add("fringe", -MEDIUM)
+        add("soft_texture", WEAK)
 
     trace = {}
+    if debug:
+        trace["base"] = _snapshot_scores(sc)
+
+    _apply_interaction_rules(sc, F, L, S, W, N, H, P, R, asym)
+    if debug:
+        trace["after_interactions"] = _snapshot_scores(sc)
+
+    _apply_symmetry_modulation(sc, F, asym)
+    if debug:
+        trace["after_symmetry"] = _snapshot_scores(sc)
+
+    sc = _saturate(sc)
+    if debug:
+        trace["after_saturation"] = _snapshot_scores(sc)
+
+    _apply_hard_constraints(sc, traits)
+    if debug:
+        trace["after_constraints"] = _snapshot_scores(sc)
+
+    before_clamp = _snapshot_scores(sc)
+    sc = clamp_scores(sc)
 
     if debug:
-        trace["base"] = _snapshot_scores(scores)
-
-    _apply_interaction_rules(scores, traits, gender)
-
-    if debug:
-        trace["after_interactions"] = _snapshot_scores(scores)
-
-    _apply_symmetry_modulation(scores, traits, gender)
-
-    if debug:
-        trace["after_symmetry"] = _snapshot_scores(scores)
-
-    _apply_hard_constraints(scores, traits)
-
-    if debug:
-        trace["after_constraints"] = _snapshot_scores(scores)
-
-    before_clamp = _snapshot_scores(scores)
-    scores = clamp_scores(scores)
-
-    if debug:
-        trace["after_clamp"] = _snapshot_scores(scores)
-
+        trace["after_clamp"] = _snapshot_scores(sc)
         stages = [
             ("interactions", "base", "after_interactions"),
             ("symmetry", "after_interactions", "after_symmetry"),
-            ("constraints", "after_symmetry", "after_constraints"),
+            ("saturation", "after_symmetry", "after_saturation"),
+            ("constraints", "after_saturation", "after_constraints"),
             ("clamp", "after_constraints", "after_clamp"),
         ]
-
-        trace["deltas"] = {
-            name: _score_delta(trace[before], trace[after])
-            for name, before, after in stages
-        }
-
+        trace["deltas"] = {name: _score_delta(trace[b], trace[a]) for name, b, a in stages}
         trace["clamped_dimensions"] = {
-            key: {
-                "before": before_clamp[key],
-                "after": scores[key],
-            }
-            for key in before_clamp
-            if abs(before_clamp[key] - scores[key]) > 1e-9
+            key: {"before": before_clamp[key], "after": sc[key]}
+            for key in before_clamp if abs(before_clamp[key] - sc[key]) > 1e-9
         }
+        return {"scores": sc, "trace": trace}
 
-        return {
-            "scores": scores,
-            "trace": trace,
-        }
+    return sc
 
-    return scores
 
-def _apply_interaction_rules(scores, traits, gender):
-    is_female = gender == "Woman"
-
-    if traits.get("face_length") == "long" and traits.get("forehead") == "high":
-        scores["volume_sides"] += WEAK
-        if is_female:
-            scores["curtain_fringe"] += WEAK
-        else:
-            scores["textured_top"] += WEAK
-
-    if traits.get("face_length") == "long" and traits.get("jaw") == "narrow":
-        scores["soft_texture"] += WEAK
-
-    if traits.get("face_length") == "short" and traits.get("jaw") == "narrow":
-        scores["volume_top"] += WEAK
-        scores["volume_sides"] -= WEAK
-
-    if traits.get("jaw") == "wide" and traits.get("chin") == "prominent":
-        scores["soft_texture"] += WEAK
-        scores["clean_lines"] -= WEAK
-
-    if traits.get("jaw") == "narrow" and traits.get("chin") == "recessed":
-        scores["volume_sides"] += WEAK
-        scores["soft_texture"] += WEAK
-
-    if traits.get("symmetry") == "low" and traits.get("jaw") == "wide":
-        scores["soft_texture"] += WEAK
-        scores["clean_lines"] -= WEAK
-
-    return scores
-
-def _apply_symmetry_modulation(scores, traits, gender):
-    is_female = gender == "Woman"
-    TEXTURE_KEYS = ["soft_texture", "volume_sides", "fringe", "textured_top"]
-    CLEAN_KEYS = ["clean_lines"]
-
-    if is_female:
-        TEXTURE_KEYS = ["soft_texture", "volume_sides", "fringe",
-                        "curtain_fringe", "layers"]
-        CLEAN_KEYS   = ["clean_lines", "updo"]
+def _apply_interaction_rules(sc, F, L, S, W, N, H, P, R, asym):
+    m = min(L, H)
+    sc["volume_sides"] += WEAK * m
+    if F:
+        sc["curtain_fringe"] += WEAK * m
     else:
-        CLEAN_KEYS = ["clean_lines", "short_sides"]
+        sc["textured_top"] += WEAK * m
 
-    if traits.get("symmetry") == "low":
-        for k in TEXTURE_KEYS:
-            scores[k] *= 1.15
-        for k in CLEAN_KEYS:
-            scores[k] *= 0.85
+    m = min(L, N) 
+    sc["soft_texture"] += WEAK * m
 
-    elif traits.get("symmetry") == "high":
-        for k in CLEAN_KEYS:
-            scores[k] *= 1.15
-        scores["clean_lines"] += WEAK
-        for k in TEXTURE_KEYS:
-            scores[k] *= 0.90
-    return scores
+    m = min(S, N) 
+    sc["volume_top"] += WEAK * m
+    sc["volume_sides"] -= WEAK * m
 
-def _apply_hard_constraints(scores, traits):
+    m = min(W, P)
+    sc["soft_texture"] += WEAK * m
+    sc["clean_lines"] -= WEAK * m
+
+    m = min(N, R)
+    sc["volume_sides"] += WEAK * m
+    sc["soft_texture"] += WEAK * m
+
+    m = min(asym, W)
+    sc["soft_texture"] += WEAK * m
+    sc["clean_lines"] -= WEAK * m
+    return sc
+
+
+def _apply_symmetry_modulation(sc, F, asym):
+    if asym <= 0:
+        return sc
+    if F:
+        texture = ["soft_texture", "volume_sides", "fringe", "curtain_fringe", "layers"]
+        clean = ["clean_lines", "updo"]
+    else:
+        texture = ["soft_texture", "volume_sides", "fringe", "textured_top"]
+        clean = ["clean_lines", "short_sides"]
+    for k in texture:
+        sc[k] *= 1.0 + 0.15 * asym
+    for k in clean:
+        sc[k] *= 1.0 - 0.15 * asym
+    return sc
+
+
+def _saturate(sc):
+    return {k: CAP * math.tanh(v / CAP) for k, v in sc.items()}
+
+
+def _apply_hard_constraints(sc, traits):
     if traits.get("hairline") == "receding":
-        scores["fringe"] = min(scores["fringe"], -2)
-    
-    return scores
+        sc["fringe"] = min(sc["fringe"], -2)
+    return sc
+
 
 def clamp_scores(scores, min_score=-5, max_score=10):
     if scores is None:
         raise ValueError("clamp_scores received None")
-    return {
-        k: max(min_score, min(max_score, v))
-        for k, v in scores.items()
-    }
+    return {k: max(min_score, min(max_score, v)) for k, v in scores.items()}

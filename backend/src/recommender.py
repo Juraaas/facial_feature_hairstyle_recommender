@@ -205,9 +205,13 @@ def compute_traits_influences(traits, gender):
     influences = {}
 
     for key in traits:
+        if key.startswith("sig_"):
+            continue 
         if traits[key] in {None, "normal", "balanced", "slight_imbalance"}:
             continue
         traits_without = {**traits, key: "normal"}
+        if f"sig_{key}" in traits_without:
+            traits_without[f"sig_{key}"] = 0.0         
         scores_without = apply_rules(traits_without, gender=gender)
         delta = {
             dim: round(base_scores.get(dim, 0) - scores_without.get(dim, 0), 3)
