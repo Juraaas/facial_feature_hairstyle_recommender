@@ -3,8 +3,18 @@ import math
 STRONG = 3
 MEDIUM = 2
 WEAK = 1
+
 CAP = 5.0
-FEMALE_DIMS = {"layers", "updo", "curtain_fringe"}
+IMB_START = 0.30
+
+ACCENT = {
+    "jaw_wide": {"Man": {"clean_lines": 3.0, "short_sides": 2.0, "volume_top": 2.0},
+                 "Woman": {"clean_lines": 2.0, "volume_top": 1.0}},
+    "chin_prominent": {"Man": {"clean_lines": 2.0, "short_sides": 1.0},
+                       "Woman": {"clean_lines": 1.0}},
+    "symmetry_high": {"Man": {"clean_lines": 2.0, "asymmetry": -2.0},
+                      "Woman": {"clean_lines": 2.0, "asymmetry": -2.0}},
+}
 
 
 def _base_scores(gender):
@@ -13,12 +23,16 @@ def _base_scores(gender):
         "volume_sides": 0.0,
         "longer_hair": 0.0,
         "fringe": 0.0,
+        "curtain_fringe": 0.0,
+        "layers": 0.0,
         "clean_lines": 0.0,
-        "textured_top": 0.0,
         "soft_texture": 0.0,
+        "textured_top": 0.0,
+        "asymmetry": 0.0,
     }
+
     if gender == "Woman":
-        scores.update({"layers": 0.0, "updo": 0.0, "curtain_fringe": 0.0})
+        scores["updo"] = 0.0
     else:
         scores["short_sides"] = 0.0
     return scores
@@ -48,12 +62,21 @@ def _sig(traits, key, pos, neg=None):
     return 0.0
 
 
+def _sym_high(traits):
+    v = traits.get("sig_sym_high")
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        return float(v)
+    return 1.0 if traits.get("symmetry") == "high" else 0.0
+
+
 def apply_rules(traits, gender="Man", debug=False):
     sc = _base_scores(gender)
     F = gender == "Woman"
+    g = "Woman" if F else "Man"
 
     def add(dim, w):
-        sc[dim] += w
+        if dim in sc:
+            sc[dim] += w
 
     fl = _sig(traits, "face_length", "long", "short")
     L, S = max(fl, 0.0), max(-fl, 0.0)
@@ -67,52 +90,68 @@ def apply_rules(traits, gender="Man", debug=False):
     LL, LS = max(lf, 0.0), max(-lf, 0.0)
     ec = max(_sig(traits, "eyes", "close"), 0.0)
     asym = max(_sig(traits, "symmetry", "low"), 0.0)
+    symh = _sym_high(traits)
+
+    imbalance = min(1.0, max(0.0, (max(L, H, LL, asym) - IMB_START) / (1.0 - IMB_START)))
+    B = 1.0 - imbalance
 
     add("volume_sides", STRONG * L - WEAK * S)
     add("fringe", STRONG * L - WEAK * S)
     add("volume_top", -MEDIUM * L + STRONG * S)
     add("longer_hair", -(WEAK if F else MEDIUM) * L + (STRONG if F else MEDIUM) * S)
-    if F:
-        add("curtain_fringe", MEDIUM * L)
-        add("layers", MEDIUM * L)
-        add("updo", -MEDIUM * L + MEDIUM * S)
+    add("curtain_fringe", MEDIUM * L)
+    add("layers", MEDIUM * L)
+    add("updo", -MEDIUM * L + MEDIUM * S)
 
-    add("soft_texture", MEDIUM * W + WEAK * N)
-    add("longer_hair", (MEDIUM if F else WEAK) * W)
-    add("clean_lines", -WEAK * W)
-    add("volume_sides", -MEDIUM * W + STRONG * N)
-    if F:
-        add("layers", WEAK * W + WEAK * N)
-        add("curtain_fringe", WEAK * W)
-    else:
-        add("volume_top", WEAK * W)
+    add("fringe", STRONG * H - STRONG * Lw)
+    add("curtain_fringe", WEAK * H - WEAK * Lw)
+    add("volume_top", -MEDIUM * H + WEAK * Lw)
+    add("updo", -WEAK * H + WEAK * Lw)
+    add("textured_top", WEAK * Lw if not F else 0.0)
+
+    add("volume_sides", STRONG * N)
+    add("soft_texture", WEAK * N)
+    add("layers", WEAK * N)
+
+    for dim, w in ACCENT["jaw_wide"][g].items():
+        add(dim, w * W * B)
+    corr = W * (1.0 - B)
+    add("soft_texture", MEDIUM * corr)
+    add("longer_hair", (MEDIUM if F else WEAK) * corr)
+    add("clean_lines", -WEAK * corr)
+    add("volume_sides", -MEDIUM * corr)
+    add("layers", WEAK * corr)
+    add("curtain_fringe", WEAK * corr)
+
+    for dim, w in ACCENT["chin_prominent"][g].items():
+        add(dim, w * P * B)
+    corr = P * (1.0 - B)
+    add("soft_texture", MEDIUM * corr)
+    add("longer_hair", WEAK * corr)
+    add("clean_lines", -WEAK * corr)
+    add("layers", WEAK * corr)
+    add("textured_top", WEAK * corr if not F else 0.0)
+
+    add("clean_lines", WEAK * R)
+    add("longer_hair", -WEAK * R)
+    add("updo", WEAK * R)
+    add("textured_top", -WEAK * R if not F else 0.0)
+
+    add("soft_texture", WEAK * LL)
+    add("layers", WEAK * LL)
+    add("short_sides", -WEAK * LL)
+    add("clean_lines", WEAK * LS)
+    add("longer_hair", -WEAK * LS)
 
     add("volume_sides", WEAK * ec)
 
-    add("soft_texture", WEAK * LL)
-    add("clean_lines", WEAK * LS)
-    add("longer_hair", -WEAK * LS)
-    if F:
-        add("layers", WEAK * LL)
-    else:
-        add("short_sides", -WEAK * LL)
+    add("asymmetry", STRONG * asym)
+    add("soft_texture", WEAK * asym)
+    add("textured_top", WEAK * asym)
+    add("clean_lines", -WEAK * asym)
 
-    add("soft_texture", MEDIUM * P)
-    add("longer_hair", WEAK * P - WEAK * R)
-    add("clean_lines", -WEAK * P + WEAK * R)
-    if F:
-        add("layers", WEAK * P)
-        add("updo", WEAK * R)
-    else:
-        add("textured_top", WEAK * P - WEAK * R)
-
-    add("fringe", STRONG * H - STRONG * Lw)
-    add("volume_top", -MEDIUM * H + WEAK * Lw)
-    if F:
-        add("curtain_fringe", WEAK * H - WEAK * Lw)
-        add("updo", -WEAK * H + WEAK * Lw)
-    else:
-        add("textured_top", WEAK * Lw)
+    for dim, w in ACCENT["symmetry_high"][g].items():
+        add(dim, w * symh * B)
 
     ht = traits.get("hair_type")
     if ht == "curly":
@@ -121,7 +160,7 @@ def apply_rules(traits, gender="Man", debug=False):
         add("clean_lines", -WEAK)
         add("longer_hair", -WEAK)
     elif ht == "straight":
-        add("clean_lines", WEAK)
+        add("clean_lines", MEDIUM)
     elif ht == "wavy":
         add("soft_texture", WEAK)
         add("longer_hair", WEAK)
@@ -144,14 +183,11 @@ def apply_rules(traits, gender="Man", debug=False):
     trace = {}
     if debug:
         trace["base"] = _snapshot_scores(sc)
+        trace["balance_factor"] = round(B, 3)
 
-    _apply_interaction_rules(sc, F, L, S, W, N, H, P, R, asym)
+    _apply_interaction_rules(sc, L, S, N, H, R)
     if debug:
         trace["after_interactions"] = _snapshot_scores(sc)
-
-    _apply_symmetry_modulation(sc, F, asym)
-    if debug:
-        trace["after_symmetry"] = _snapshot_scores(sc)
 
     sc = _saturate(sc)
     if debug:
@@ -168,7 +204,6 @@ def apply_rules(traits, gender="Man", debug=False):
         trace["after_clamp"] = _snapshot_scores(sc)
         stages = [
             ("interactions", "base", "after_interactions"),
-            ("symmetry", "after_interactions", "after_symmetry"),
             ("saturation", "after_symmetry", "after_saturation"),
             ("constraints", "after_saturation", "after_constraints"),
             ("clamp", "after_constraints", "after_clamp"),
@@ -183,12 +218,11 @@ def apply_rules(traits, gender="Man", debug=False):
     return sc
 
 
-def _apply_interaction_rules(sc, F, L, S, W, N, H, P, R, asym):
+def _apply_interaction_rules(sc, L, S, N, H, R):
     m = min(L, H)
     sc["volume_sides"] += WEAK * m
-    if F:
-        sc["curtain_fringe"] += WEAK * m
-    else:
+    sc["curtain_fringe"] += WEAK * m
+    if "textured_top" in sc and "short_sides" in sc:
         sc["textured_top"] += WEAK * m
 
     m = min(L, N) 
@@ -198,33 +232,10 @@ def _apply_interaction_rules(sc, F, L, S, W, N, H, P, R, asym):
     sc["volume_top"] += WEAK * m
     sc["volume_sides"] -= WEAK * m
 
-    m = min(W, P)
-    sc["soft_texture"] += WEAK * m
-    sc["clean_lines"] -= WEAK * m
-
     m = min(N, R)
     sc["volume_sides"] += WEAK * m
     sc["soft_texture"] += WEAK * m
 
-    m = min(asym, W)
-    sc["soft_texture"] += WEAK * m
-    sc["clean_lines"] -= WEAK * m
-    return sc
-
-
-def _apply_symmetry_modulation(sc, F, asym):
-    if asym <= 0:
-        return sc
-    if F:
-        texture = ["soft_texture", "volume_sides", "fringe", "curtain_fringe", "layers"]
-        clean = ["clean_lines", "updo"]
-    else:
-        texture = ["soft_texture", "volume_sides", "fringe", "textured_top"]
-        clean = ["clean_lines", "short_sides"]
-    for k in texture:
-        sc[k] *= 1.0 + 0.15 * asym
-    for k in clean:
-        sc[k] *= 1.0 - 0.15 * asym
     return sc
 
 

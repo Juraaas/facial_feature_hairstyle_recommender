@@ -1,0 +1,382 @@
+{
+  "styles": [
+    {
+      "name": "Pixie Cut",
+      "image": "images/female/pixie_cut.jpg",
+      "category": "short",
+      "tags": ["bold", "clean"],
+      "tags_pl": ["odważna", "wyrazista"],
+      "description": "Very short cut with a lightly textured top. Highlights facial features and creates a bold, confident look. Low maintenance with regular trims.",
+      "description_pl": "Bardzo krótka fryzura z lekką teksturą. Mocno odsłania twarz i tworzy zdecydowany, pewny siebie wygląd przy niewielkich wymaganiach stylizacyjnych.",
+      "attributes": {
+        "volume_top": 0.7,
+        "volume_sides": 0.0,
+        "layers": 0.3,
+        "longer_hair": 0.0,
+        "fringe": 0.2,
+        "clean_lines": 0.8,
+        "soft_texture": 0.3,
+        "textured_top": 0.5,
+        "updo": 0.0,
+        "curtain_fringe": 0.0
+      }
+    },
+    {
+      "name": "Bob Classic",
+      "image": "images/female/bob_classic.jpg",
+      "category": "short",
+      "tags": ["clean", "structured"],
+      "tags_pl": ["klasyczna", "uporządkowana"],
+      "description": "Jaw-length bob with clean, blunt edges. Creates a structured frame and gives the face a polished, timeless shape. Moderate maintenance.",
+      "description_pl": "Bob sięgający do linii szczęki z prostymi, wyraźnymi końcówkami. Tworzy uporządkowany kształt i ponadczasowy, elegancki wygląd.",
+      "attributes": {
+        "volume_top": 0.5,
+        "volume_sides": 0.5,
+        "layers": 0.3,
+        "longer_hair": 0.3,
+        "fringe": 0.0,
+        "clean_lines": 1.0,
+        "soft_texture": 0.2,
+        "textured_top": 0.0,
+        "updo": 0.0,
+        "curtain_fringe": 0.0
+      }
+    },
+    {
+      "name": "Textured Bob",
+      "image": "images/female/textured_bob.jpg",
+      "category": "short",
+      "tags": ["modern", "textured"],
+      "tags_pl": ["nowoczesna", "tekstura"],
+      "description": "Short bob with soft layers and natural movement. Adds texture, lightness, and a more relaxed face-framing effect. Low styling effort.",
+      "description_pl": "Krótki bob z delikatnymi warstwami i naturalnym ruchem. Dodaje lekkości i tekstury, tworząc swobodniejszą oprawę twarzy.",
+      "attributes": {
+        "volume_top": 0.4,
+        "volume_sides": 0.6,
+        "layers": 0.8,
+        "longer_hair": 0.3,
+        "fringe": 0.0,
+        "clean_lines": 0.3,
+        "soft_texture": 1.0,
+        "textured_top": 0.5,
+        "updo": 0.0,
+        "curtain_fringe": 0.3
+      }
+    },
+    {
+      "name": "French Bob",
+      "image": "images/female/french_bob.jpg",
+      "category": "short",
+      "tags": ["classic", "fringe"],
+      "tags_pl": ["klasyczna", "grzywka"],
+      "description": "Chin-length bob with a defined fringe. Helps soften the forehead area and visually balance longer face shapes. Moderate maintenance.",
+      "description_pl": "Bob sięgający do brody z wyraźną grzywką. Tworzy zwartą oprawę twarzy i nadaje fryzurze charakterystyczny, ponadczasowy wygląd.",
+      "attributes": {
+        "volume_top": 0.3,
+        "volume_sides": 0.5,
+        "layers": 0.3,
+        "longer_hair": 0.2,
+        "fringe": 1.0,
+        "clean_lines": 0.7,
+        "soft_texture": 0.5,
+        "textured_top": 0.0,
+        "updo": 0.0,
+        "curtain_fringe": 0.0
+      }
+    },
+    {
+      "name": "Wolf Cut",
+      "image": "images/female/wolf_cut.jpg",
+      "category": "textured",
+      "tags": ["modern", "layered"],
+      "tags_pl": ["nowoczesna", "warstwowa"],
+      "description": "Shaggy layered cut with a chunky fringe and volume through the crown. One of the most popular cuts for texture and movement.",
+      "description_pl": "Warstwowe cięcie z postrzępioną grzywką i objętością na górze. Daje dużo tekstury i ruchu.",
+      "attributes": {
+        "volume_top": 0.9, 
+        "volume_sides": 0.7, 
+        "layers": 1.0,
+        "longer_hair": 0.7, 
+        "fringe": 0.8, 
+        "clean_lines": 0.0,
+        "soft_texture": 1.0, 
+        "textured_top": 0.9, 
+        "updo": 0.0, 
+        "curtain_fringe": 0.3
+      }
+    },
+    {
+      "name": "Lob (Long Bob)",
+      "image": "images/female/lob.jpg",
+      "category": "medium",
+      "tags": ["versatile", "modern"],
+      "tags_pl": ["nowoczesna", "uniwersalna"],
+      "description": "Collarbone-length bob with balanced shape and soft movement. A versatile option that works well between short and long styles. Low styling effort.",
+      "description_pl": "Bob sięgający do obojczyków z delikatnym ruchem włosów. Balans długości pomiędzy krótką i długą fryzurą, łatwa do stylizacji na różne sposoby.",
+      "attributes": {
+        "volume_top": 0.4,
+        "volume_sides": 0.5,
+        "layers": 0.5,
+        "longer_hair": 0.7,
+        "fringe": 0.0,
+        "clean_lines": 0.6,
+        "soft_texture": 0.5,
+        "textured_top": 0.0,
+        "updo": 0.0,
+        "curtain_fringe": 0.3
+      }
+    },
+    {
+      "name": "Soft Shag",
+      "image": "images/female/soft_shag.jpg",
+      "category": "medium",
+      "tags": ["textured", "casual"],
+      "tags_pl": ["teksturowana", "swobodna"],
+      "description": "Layered medium cut with a relaxed fringe and feathered ends. Effortless and versatile with strong movement throughout.",
+      "description_pl": "Warstwowe cięcie średniej długości z luźną grzywką i lekkimi końcówkami. Swobodne i wszechstronne z naturalnym ruchem.",
+      "attributes": {
+        "volume_top": 0.6,
+        "volume_sides": 0.8, 
+        "layers": 0.9,
+        "longer_hair": 0.5, 
+        "fringe": 0.7, 
+        "clean_lines": 0.0,
+        "soft_texture": 1.0, 
+        "textured_top": 0.7, 
+        "updo": 0.0, 
+        "curtain_fringe": 0.5
+      }
+    },
+    {
+      "name": "Curtain Fringe Medium",
+      "image": "images/female/curtain_fringe_medium.jpg",
+      "category": "medium",
+      "tags": ["modern", "fringe"],
+      "tags_pl": ["nowoczesna", "grzywka"],
+      "description": "Medium-length hair with soft curtain fringe. Frames the face gently while keeping the forehead area open and natural. Low styling effort.",
+      "description_pl": "Średniej długości włosy z miękką grzywką zasłonową. Delikatnie oprawiają twarz z obu stron, zachowując naturalny i swobodny wygląd.",
+      "attributes": {
+        "volume_top": 0.3,
+        "volume_sides": 0.6,
+        "layers": 0.7,
+        "longer_hair": 0.6,
+        "fringe":  0.5,
+        "clean_lines": 0.3,
+        "soft_texture": 0.8,
+        "textured_top": 0.3,
+        "updo": 0.0,
+        "curtain_fringe": 1.0
+      }
+    },
+    {
+      "name": "Layered Medium",
+      "image": "images/female/layered_medium.jpg",
+      "category": "medium",
+      "tags": ["soft", "balanced"],
+      "tags_pl": ["łagodna", "zbalansowana"],
+      "description": "Shoulder-length cut with blended layers. Adds movement, softness, and side balance without feeling too heavy. Low to moderate styling effort.",
+      "description_pl": "Włosy do ramion z płynnie połączonymi warstwami. Dodają ruchu, miękkości i objętości po bokach bez nadmiernego obciążania fryzury.",
+      "attributes": {
+        "volume_top": 0.5,
+        "volume_sides": 0.6,
+        "layers": 1.0,
+        "longer_hair": 0.6,
+        "fringe": 0.3,
+        "clean_lines": 0.3,
+        "soft_texture": 0.9,
+        "textured_top": 0.3,
+        "updo": 0.0,
+        "curtain_fringe": 0.5
+      }
+    },
+    {
+      "name": "Blunt Cut Medium",
+      "image": "images/female/blunt_cut_medium.jpg",
+      "category": "medium",
+      "tags": ["structured", "clean"],
+      "tags_pl": ["uporządkowana", "wyrazista"],
+      "description": "Straight shoulder-length cut with clean blunt ends. Creates a sleek, structured outline with a minimal polished look. Moderate maintenance.",
+      "description_pl": "Proste włosy do ramion z równymi, wyraźnie zaznaczonymi końcówkami. Tworzą elegancką, uporządkowaną fryzurę o minimalistycznym charakterze.",
+      "attributes": {
+        "volume_top": 0.3,
+        "volume_sides": 0.3,
+        "layers": 0.0,
+        "longer_hair": 0.6,
+        "fringe": 0.0,
+        "clean_lines": 1.0,
+        "soft_texture": 0.0,
+        "textured_top": 0.0,
+        "updo": 0.0,
+        "curtain_fringe": 0.0
+      }
+    },
+    {
+      "name": "Butterfly Cut",
+      "image": "images/female/butterfly_cut.jpg",
+      "category": "medium",
+      "tags": ["voluminous", "layered"],
+      "tags_pl": ["objętość", "warstwowa"],
+      "description": "Long layered cut with a volume flip at the midpoint, creating a wing-like silhouette. Adds width and movement at the sides.",
+      "description_pl": "Długie włosy z warstwami i charakterystycznym uniesiem w połowie długości. Tworzy fryzurę przypominającą skrzydła motyla.",
+      "attributes": {
+        "volume_top": 0.5,
+        "volume_sides": 1.0,
+        "layers": 1.0,
+        "longer_hair": 1.0,
+        "fringe": 0.2,
+        "clean_lines": 0.0,
+        "soft_texture": 0.9, 
+        "textured_top": 0.5, 
+        "updo": 0.0, 
+        "curtain_fringe": 0.4
+      }
+    },
+    {
+      "name": "Long Layers",
+      "image": "images/female/long_layers.jpg",
+      "category": "long",
+      "tags": ["soft", "natural"],
+      "tags_pl": ["łagodna", "naturalna"],
+      "description": "Long hair with soft layers through the length. Adds movement and face-framing softness while keeping a natural look. Low to moderate styling effort.",
+      "description_pl": "Długie włosy z delikatnymi warstwami na całej długości. Dodają ruchu i nadają łagodności twarzy, zachowując naturalny charakter fryzury.",
+      "attributes": {
+        "volume_top": 0.4,
+        "volume_sides": 0.6,
+        "layers":  1.0,
+        "longer_hair": 1.0,
+        "fringe": 0.0,
+        "clean_lines": 0.3,
+        "soft_texture": 1.0,
+        "textured_top": 0.3,
+        "updo": 0.0,
+        "curtain_fringe": 0.5
+      }
+    },
+    {
+      "name": "Long Straight Blunt",
+      "image": "images/female/long_straight_blunt.jpg",
+      "category": "long",
+      "tags": ["clean", "minimal"],
+      "tags_pl": ["minimalistyczna", "prosta"],
+      "description": "Long straight cut with sharp blunt ends. Creates a sleek, minimal silhouette but can visually elongate the face. Higher maintenance required.",
+      "description_pl": "Długie, proste włosy z wyraźnie zaznaczonymi, równymi końcówkami. Tworzą łagodną, minimalistyczną fryzurę i mocno eksponują długość włosów i twarzy.",
+      "attributes": {
+        "volume_top": 0.2,
+        "volume_sides": 0.2,
+        "layers": 0.0,
+        "longer_hair": 1.0,
+        "fringe": 0.0,
+        "clean_lines": 1.0,
+        "soft_texture": 0.0,
+        "textured_top": 0.0,
+        "updo": 0.0,
+        "curtain_fringe": 0.0
+      }
+    },
+    {
+      "name": "Long with Curtain Fringe",
+      "image": "images/female/long_curtain_fringe.jpg",
+      "category": "long",
+      "tags": ["modern", "fringe"],
+      "tags_pl": ["nowoczesna", "grzywka"],
+      "description": "Long hair paired with soft curtain fringe. Adds face framing and forehead balance while keeping the length. Low to moderate styling effort.",
+      "description_pl": "Długie włosy połączone z subtelną grzywką zasłonową. Delikatnie pomagają zrównoważyć okolice czoła bez skracania całej fryzury.",
+      "attributes": {
+        "volume_top": 0.3,
+        "volume_sides": 0.5,
+        "layers": 0.7,
+        "longer_hair": 1.0,
+        "fringe": 0.5,
+        "clean_lines": 0.3,
+        "soft_texture": 0.8,
+        "textured_top": 0.0,
+        "updo": 0.0,
+        "curtain_fringe": 1.0
+      }
+    },
+    {
+      "name": "Beach Waves",
+      "image": "images/female/beach_waves.jpg",
+      "category": "long",
+      "tags": ["casual", "textured"],
+      "tags_pl": ["swobodna", "falowana"],
+      "description": "Loose waves with soft texture and natural movement. Adds width, softness, and an effortless relaxed finish. Low styling effort.",
+      "description_pl": "Luźne fale z lekką teksturą i naturalnym ruchem. Dodają objętości i miękkości, tworząc niewymuszony, swobodny wygląd.",
+      "attributes": {
+        "volume_top": 0.4,
+        "volume_sides": 0.8,
+        "layers": 0.8,
+        "longer_hair": 0.9,
+        "fringe": 0.0,
+        "clean_lines": 0.0,
+        "soft_texture": 1.0,
+        "textured_top": 0.5,
+        "updo": 0.0,
+        "curtain_fringe": 0.3
+      }
+    },
+    {
+      "name": "Classic Updo",
+      "image": "images/female/classic_updo.jpg",
+      "category": "updo",
+      "tags": ["formal", "elegant"],
+      "tags_pl": ["uniwersalna", "elegancka"],
+      "description": "Smooth pinned-up style with a polished formal finish. Draws attention upward and works best when extra vertical lift is desired. Moderate styling effort.",
+      "description_pl": "Schludnie upięte włosy o eleganckim, uporządkowanym wykończeniu. Kierują uwagę ku górze i tworzą wyraźną i uniwersalną fryzurę.",
+      "attributes": {
+        "volume_top": 0.7,
+        "volume_sides": 0.0,
+        "layers": 0.0,
+        "longer_hair": 0.3,
+        "fringe": 0.0,
+        "clean_lines": 1.0,
+        "soft_texture": 0.0,
+        "textured_top": 0.0,
+        "updo": 1.0,
+        "curtain_fringe": 0.0
+      }
+    },
+    {
+      "name": "Soft Bun",
+      "image": "images/female/soft_bun.jpg",
+      "category": "updo",
+      "tags": ["casual", "soft"],
+      "tags_pl": ["swobodna", "prosta"],
+      "description": "Loose bun with soft face-framing pieces. Gives a relaxed, feminine shape without looking too strict or polished. Low styling effort.",
+      "description_pl": "Luźny kok z delikatnymi pasmami okalającymi twarz. Tworzy naturalne, niewymuszone upięcie bez formalnego charakteru.",
+      "attributes": {
+        "volume_top": 0.6,
+        "volume_sides": 0.3,
+        "layers": 0.3,
+        "longer_hair": 0.5,
+        "fringe": 0.3,
+        "clean_lines": 0.5,
+        "soft_texture": 0.7,
+        "textured_top": 0.3,
+        "updo": 1.0,
+        "curtain_fringe": 0.3
+      }
+    },
+    {
+      "name": "Braided Crown",
+      "image": "images/female/braided_crown.jpg",
+      "category": "updo",
+      "tags": ["romantic", "textured"],
+      "tags_pl": ["wyrazista", "pleciona"],
+      "description": "Braided style wrapped around the head for a romantic shape. Adds texture and visual detail while drawing attention upward. Moderate styling effort.",
+      "description_pl": "Pleciona fryzura oplatająca głowę i tworząca charakterystyczny, romantyczny kształt. Dodaje tekstury i kieruje uwagę ku górnej części twarzy.",
+      "attributes": {
+        "volume_top": 0.6,
+        "volume_sides": 0.4,
+        "layers": 0.5,
+        "longer_hair": 0.5,
+        "fringe": 0.0,
+        "clean_lines": 0.5,
+        "soft_texture": 0.8,
+        "textured_top": 0.8,
+        "updo": 1.0,
+        "curtain_fringe": 0.0
+      }
+    }
+  ]
+}

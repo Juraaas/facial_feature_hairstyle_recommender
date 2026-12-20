@@ -1,0 +1,60 @@
+{
+  "version": 2,
+  "generated": "2026-12-20",
+  "source": "norms_v5_raw.csv",
+  "params": {
+    "floor": 0.5,
+    "bias_cap": 0.5,
+    "prior": 2.0,
+    "mmr": 0.8
+  },
+  "Man": {
+    "bias": {
+      "Buzz Cut": 0.1094,
+      "Crew Cut": 0.1094,
+      "Comb Over": 0.0982,
+      "Slick Back": 0.1094,
+      "Quiff": 0.1087,
+      "Classic Undercut": 0.0878,
+      "Textured Fringe": -0.0956,
+      "Messy Crop": -0.0553,
+      "French Crop": 0.0888,
+      "Wolf Cut": -0.1094,
+      "Modern Mullet": 0.1094,
+      "Layered Medium": -0.1094,
+      "Curtain Bangs": -0.1094,
+      "Bro Flow": 0.0083,
+      "Long Straight": 0.1094
+    },
+    "prior_lambda": 0.4375,
+    "need_scale": 14.155,
+    "floor": 0.5,
+    "mmr_lambda": 0.8
+  },
+  "Woman": {
+    "bias": {
+      "Pixie Cut": 0.0977,
+      "Bob Classic": 0.0591,
+      "Textured Bob": -0.0778,
+      "French Bob": -0.0237,
+      "Wolf Cut": -0.0977,
+      "Lob (Long Bob)": 0.0977,
+      "Soft Shag": -0.0977,
+      "Curtain Fringe Medium": -0.0794,
+      "Layered Medium": -0.0632,
+      "Blunt Cut Medium": 0.0977,
+      "Butterfly Cut": -0.0913,
+      "Long Layers": -0.0977,
+      "Long Straight Blunt": 0.0977,
+      "Long with Curtain Fringe": -0.082,
+      "Beach Waves": -0.0367,
+      "Classic Updo": -0.0825,
+      "Soft Bun": -0.0226,
+      "Braided Crown": -0.0669
+    },
+    "prior_lambda": 0.3908,
+    "need_scale": 14.275,
+    "floor": 0.5,
+    "mmr_lambda": 0.8
+  }
+}

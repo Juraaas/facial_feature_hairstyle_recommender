@@ -1,4 +1,4 @@
-import json, re
+import json, re, math
 from src import groq_client
 from src.fade_recommender import recommend_fade_from_front
 from src.logger import get_logger
@@ -18,6 +18,7 @@ STYLE_DESCRIPTIONS = {
     "layers": "layered cut",
     "updo": "lifted style",
     "curtain_fringe": "curtain fringe",
+    "asymmetry": "asymmetric shape",
 }
 
 STYLE_DESCRIPTIONS_PL = {
@@ -32,6 +33,7 @@ STYLE_DESCRIPTIONS_PL = {
     "layers": "warstwowe cięcie",
     "updo": "upięcie",
     "curtain_fringe": "kurtynowa grzywka",
+    "asymmetry": "asymetryczny kształt",
 }
 
 STYLE_REASONS = {
@@ -46,6 +48,7 @@ STYLE_REASONS = {
     "layers": "Makes good use of layered cutting.",
     "updo": "Makes good use of a lifted style.",
     "curtain_fringe": "Makes good use of a curtain fringe.",
+    "asymmetry": "Makes good use of an asymmetric shape.",
 }
 
 STYLE_REASONS_PL = {
@@ -60,6 +63,7 @@ STYLE_REASONS_PL = {
     "layers": "Dobrze wykorzystuje warstwowe cięcie.",
     "updo": "Dobrze wykorzystuje uniesione upięcie.",
     "curtain_fringe": "Dobrze wykorzystuje kurtynową grzywkę.",
+    "asymmetry": "Dobrze wykorzystuje asymetryczny kształt.",
 }
 
 REDUNDANT_FEATURE_GROUPS = [
@@ -78,6 +82,7 @@ NEGATIVE_EXPLANATIONS = {
     "layers": "heavy layering may not suit your face proportions",
     "updo": "lifted styles may elongate your face further",
     "curtain_fringe": "a centre parting may emphasise close-set eyes",
+    "asymmetry": "an off-centre shape may hide your naturally symmetrical features",
 }
 
 NEGATIVE_EXPLANATIONS_PL = {
@@ -92,6 +97,7 @@ NEGATIVE_EXPLANATIONS_PL = {
     "layers": "warstwy mogą nie pasować do proporcji twarzy",
     "updo": "upięcie może wydłużyć twarz",
     "curtain_fringe": "środkowy przedziałek może uwydatnić blisko osadzone oczy",
+    "asymmetry": "asymetryczny kształt może przesłonić naturalną symetrię Twojej twarzy",
 }
 
 TRAIT_EXPLANATIONS = {
@@ -195,10 +201,12 @@ TRAIT_EXPLANATIONS_PL = {
     },
 }
 
+
 def load_hairstyles(path="data/hairstyles.json"):
     with open(path, "r") as f:
         return json.load(f)["styles"]
-    
+
+
 def compute_traits_influences(traits, gender):
     from src.rules import apply_rules
     base_scores = apply_rules(traits, gender=gender)
@@ -206,12 +214,14 @@ def compute_traits_influences(traits, gender):
 
     for key in traits:
         if key.startswith("sig_"):
-            continue 
+            continue                                   
         if traits[key] in {None, "normal", "balanced", "slight_imbalance"}:
             continue
         traits_without = {**traits, key: "normal"}
         if f"sig_{key}" in traits_without:
-            traits_without[f"sig_{key}"] = 0.0         
+            traits_without[f"sig_{key}"] = 0.0 
+        if key == "symmetry" and "sig_sym_high" in traits_without:
+            traits_without["sig_sym_high"] = 0.0
         scores_without = apply_rules(traits_without, gender=gender)
         delta = {
             dim: round(base_scores.get(dim, 0) - scores_without.get(dim, 0), 3)
@@ -231,6 +241,65 @@ def compute_traits_influences(traits, gender):
         reverse=True,
     ))
 
+
+_BALANCE_CACHE = {}
+
+def load_balance(path="data/style_balance.json"):
+    if path not in _BALANCE_CACHE:
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                _BALANCE_CACHE[path] = json.load(f)
+        except (OSError, ValueError):
+            _BALANCE_CACHE[path] = None
+    return _BALANCE_CACHE[path]
+
+
+def _cosine(a, b):
+    dot = sum(x * y for x, y in zip(a, b))
+    na = math.sqrt(sum(x * x for x in a))
+    nb = math.sqrt(sum(y * y for y in b))
+    return dot / (na * nb) if na and nb else 0.0
+
+
+def rank_with_balance(styles, raw_scores, user_scores, gender, top_k, balance):
+    n = len(styles)
+    cfg = (balance or {}).get(gender)
+    if not cfg:
+        return sorted(range(n), key=lambda i: raw_scores[i], reverse=True)
+
+    strength = sum(abs(v) for v in user_scores.values())
+    weak = min(1.0, max(0.0, 1.0 - strength / (cfg.get("need_scale") or 1.0)))
+    bias = cfg.get("bias", {})
+    base = [raw_scores[i] + cfg.get("prior_lambda", 0.0) * weak * float(styles[i].get("versatility", 0.5)) for i in range(n)]
+    ordered = sorted(base)
+    median = ordered[n // 2] if n % 2 else (ordered[n // 2 - 1] + ordered[n // 2]) / 2
+    threshold = median + cfg.get("floor", 0.5) * (max(base) - median)
+    eligible = [i for i in range(n) if base[i] >= threshold]
+    final = [base[i] + bias.get(styles[i]["name"], 0.0) for i in range(n)]
+
+    by_final = sorted(eligible, key=lambda i: final[i], reverse=True)
+    rest = sorted((i for i in range(n) if i not in eligible), key=lambda i: base[i], reverse=True)
+    lam = cfg.get("mmr_lambda", 0.0)
+    if lam <= 0 or top_k < 2 or len(by_final) < 2:
+        return by_final + rest
+
+    dims = sorted({d for s in styles for d in s["attributes"]})
+    vecs = [[s["attributes"].get(d, 0.0) for d in dims] for s in styles]
+    lo, hi = min(final[i] for i in eligible), max(final[i] for i in eligible)
+    span = (hi - lo) or 1.0
+    chosen = [by_final[0]]
+    while len(chosen) < min(top_k, len(by_final)):
+        best, best_val = None, None
+        for i in by_final:
+            if i in chosen:
+                continue
+            val = (final[i] - lo) / span - lam * max(_cosine(vecs[i], vecs[c]) for c in chosen)
+            if best_val is None or val > best_val:
+                best, best_val = i, val
+        chosen.append(best)
+    return chosen + [i for i in by_final if i not in chosen] + rest
+
+
 def score_hairstyle(user_scores, style):
     score = 0.0
     total_importance = 0.0
@@ -249,6 +318,7 @@ def score_hairstyle(user_scores, style):
     final_score = score / total_importance
 
     return final_score
+
 
 def _deduplicate_contributions(contributions):
     result = []
@@ -287,6 +357,7 @@ def _deduplicate_contributions(contributions):
         used_groups.add(group_index)
 
     return result
+
 
 def explain_match(user_scores, style, total_score, lang="pl"):
     descriptions = STYLE_DESCRIPTIONS_PL if lang == "pl" else STYLE_DESCRIPTIONS
@@ -342,6 +413,7 @@ def explain_match(user_scores, style, total_score, lang="pl"):
 
     return positive, negative
 
+
 def _build_face_analysis(influences, traits, lang="pl"):
     explanations = []
     skip_values  = { None, "normal", "balanced", "slight_imbalance"}
@@ -382,6 +454,7 @@ def _build_face_analysis(influences, traits, lang="pl"):
             break
         
     return explanations
+
 
 def _build_face_analysis_llm(user_scores, influences, traits, gender="Man", lang="pl"):
     client = groq_client.get_client()
@@ -543,6 +616,7 @@ def _build_face_analysis_llm(user_scores, influences, traits, gender="Man", lang
 
     return _build_face_analysis(influences, traits)
 
+
 def _prepare_trait_summary(user_scores, lang="pl"):
     descriptions = (
         STYLE_DESCRIPTIONS_PL
@@ -598,6 +672,7 @@ def _prepare_trait_summary(user_scores, lang="pl"):
 
     return summary
 
+
 def _build_style_result(style, user_scores, traits, score, lang):
     positive, negative = explain_match(
         user_scores,
@@ -621,6 +696,7 @@ def _build_style_result(style, user_scores, traits, score, lang):
         "negatives": negative,
         "image": style.get("image"),
     }
+
 
 def calculate_display_score(user_scores, style):
     attributes = style.get("attributes", {})
@@ -653,37 +729,20 @@ def calculate_display_score(user_scores, style):
         100 * total_match / total_importance
     )
 
+
 def generate_recommendations(user_scores, traits, gender="Man", top_k=3, 
-                             hairstyles_path="data/hairstyles.json", lang="pl", use_llm=True):
+                             hairstyles_path="data/hairstyles.json", lang="pl", use_llm=True,
+                             balance_path="data/style_balance.json"):
     styles = load_hairstyles(hairstyles_path)
     influences = compute_traits_influences(traits, gender)
     fade_rec = recommend_fade_from_front(traits, gender)
     log.debug("influences: %s", list(influences.keys()))
-    results_pl = []
-    results_en = []
-
-    for style in styles:
-        score = score_hairstyle(user_scores, style)
-
-        results_pl.append(
-            _build_style_result(
-                style,
-                user_scores,
-                traits,
-                score,
-                lang="pl"
-            )
-        )
-
-        results_en.append(
-            _build_style_result(
-                style,
-                user_scores,
-                traits,
-                score,
-                lang="en"
-            )
-        )
+    raw_scores = [score_hairstyle(user_scores, style) for style in styles]
+    order = rank_with_balance(styles, raw_scores, user_scores, gender, top_k, load_balance(balance_path))
+    head = sorted(order[:top_k], key=lambda i: calculate_display_score(user_scores, styles[i]), reverse=True)
+    order = head + order[top_k:]
+    results_pl = [_build_style_result(styles[i], user_scores, traits, raw_scores[i], lang="pl") for i in order]
+    results_en = [_build_style_result(styles[i], user_scores, traits, raw_scores[i], lang="en") for i in order]
 
     results_pl.sort(key=lambda x: x["score"], reverse=True)
     results_en.sort(key=lambda x: x["score"], reverse=True)

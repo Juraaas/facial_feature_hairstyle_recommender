@@ -1,12 +1,17 @@
 {
   "styles": [
-
     {
       "name": "Buzz Cut",
       "image": "images/male/buzz_cut.jpg",
       "category": "short",
-      "tags": ["minimal", "sharp"],
-      "tags_pl": ["czysta", "minimalistyczna"],
+      "tags": [
+        "minimal",
+        "sharp"
+      ],
+      "tags_pl": [
+        "czysta",
+        "minimalistyczna"
+      ],
       "description": "Ultra-short, even length all over. Highlights facial structure and works best when you want a sharp, low-maintenance look. Virtually no styling needed.",
       "description_pl": "Bardzo krótkie, równo przycięte włosy na całej głowie. Podkreślają rysy twarzy oraz zapewniają wyrazisty i łatwy w utrzymaniu wygląd.",
       "attributes": {
@@ -15,266 +20,404 @@
         "short_sides": 0.0,
         "longer_hair": 0.0,
         "fringe": 0.0,
+        "curtain_fringe": 0.0,
+        "layers": 0.0,
         "clean_lines": 1.0,
         "soft_texture": 0.0,
-        "textured_top": 0.0
-      }
+        "textured_top": 0.0,
+        "asymmetry": 0.0
+      },
+      "versatility": 0.5
     },
     {
       "name": "Crew Cut",
       "image": "images/male/crew_cut.jpg",
       "category": "short",
-      "tags": ["clean", "practical"],
-      "tags_pl": ["czysta", "praktyczna"],
+      "tags": [
+        "clean",
+        "practical"
+      ],
+      "tags_pl": [
+        "czysta",
+        "praktyczna"
+      ],
       "description": "Short, practical cut with a slightly longer top and clean sides. Gives a neat, athletic look without adding much visual weight. Very low styling effort.",
       "description_pl": "Krótka fryzura z nieco dłuższą górą i krótszymi bokami. Daje schludny, sportowy wygląd bez dużej objętości i wymagającej stylizacji.",
       "attributes": {
-        "volume_top": 0.5,
+        "volume_top": 0.4,
         "volume_sides": 0.0,
-        "short_sides": 1.0,
-        "longer_hair": 0.0,
+        "short_sides": 0.9,
+        "longer_hair": 0.1,
         "fringe": 0.0,
+        "curtain_fringe": 0.0,
+        "layers": 0.0,
         "clean_lines": 0.8,
         "soft_texture": 0.0,
-        "textured_top": 0.0
-      }
+        "textured_top": 0.1,
+        "asymmetry": 0.1
+      },
+      "versatility": 0.8
     },
-
     {
       "name": "Comb Over",
       "image": "images/male/comb_over.jpg",
       "category": "classic",
-      "tags": ["structured", "polished"],
-      "tags_pl": ["uporządkowana", "dopracowana"],
+      "tags": [
+        "structured",
+        "polished"
+      ],
+      "tags_pl": [
+        "uporządkowana",
+        "dopracowana"
+      ],
       "description": "Side-swept style with faded sides and a structured finish. Creates a cleaner, more defined silhouette with noticeable contrast. Medium styling effort.",
       "description_pl": "Włosy zaczesane na bok z krótszymi bokami i wyraźnie ułożoną górą. Tworzy schludną, uporządkowaną całość z wyraźnym kontrastem.",
       "attributes": {
-        "volume_top": 0.8,
+        "volume_top": 0.7,
         "volume_sides": 0.0,
         "short_sides": 0.8,
         "longer_hair": 0.3,
         "fringe": 0.0,
+        "curtain_fringe": 0.0,
+        "layers": 0.0,
         "clean_lines": 1.0,
         "soft_texture": 0.0,
-        "textured_top": 0.0
-      }
+        "textured_top": 0.0,
+        "asymmetry": 0.9
+      },
+      "versatility": 0.6
     },
     {
       "name": "Slick Back",
       "image": "images/male/slick_back.jpg",
       "category": "classic",
-      "tags": ["sleek", "formal"],
-      "tags_pl": ["gładka", "formalna"],
+      "tags": [
+        "sleek",
+        "formal"
+      ],
+      "tags_pl": [
+        "gładka",
+        "formalna"
+      ],
       "description": "Hair styled backward away from the forehead with a sleek finish. Emphasizes facial structure and gives a clean, mature appearance. Medium styling effort.",
       "description_pl": "Włosy zaczesane do tyłu, odsłaniające czoło i podkreślające strukturę twarzy. Daje schludny, dojrzały wygląd i dobrze sprawdzi się w bardziej formalnych stylizacjach.",
       "attributes": {
         "volume_top": 0.5,
         "volume_sides": 0.0,
         "short_sides": 0.5,
-        "longer_hair": 1.0,
+        "longer_hair": 0.5,
         "fringe": 0.0,
+        "curtain_fringe": 0.0,
+        "layers": 0.0,
         "clean_lines": 1.0,
         "soft_texture": 0.0,
-        "textured_top": 0.0
-      }
+        "textured_top": 0.0,
+        "asymmetry": 0.2
+      },
+      "versatility": 0.5
     },
     {
       "name": "Quiff",
       "image": "images/male/quiff.jpg",
       "category": "structured",
-      "tags": ["modern", "volume"],
-      "tags_pl": ["nowoczesna", "objętość"],
+      "tags": [
+        "modern",
+        "volume"
+      ],
+      "tags_pl": [
+        "nowoczesna",
+        "objętość"
+      ],
       "description": "Lifted front with controlled texture and shorter sides. Adds height and structure, best for faces that benefit from vertical emphasis. Moderate styling effort.",
       "description_pl": "Uniesiona przednia część włosów połączona z krótszymi bokami i teksturą na górze. Dodaje wysokości i struktury, zachowując nowoczesny, uniwersalny charakter.",
       "attributes": {
-        "volume_top": 0.9,
+        "volume_top": 1.0,
         "volume_sides": 0.3,
         "short_sides": 0.5,
-        "longer_hair": 0.3,
+        "longer_hair": 0.35,
         "fringe": 0.1,
+        "curtain_fringe": 0.0,
+        "layers": 0.0,
         "clean_lines": 0.5,
-        "soft_texture": 0.5,
-        "textured_top": 0.8
-      }
+        "soft_texture": 0.4,
+        "textured_top": 0.8,
+        "asymmetry": 0.4
+      },
+      "versatility": 0.6
     },
     {
       "name": "Classic Undercut",
       "image": "images/male/classic_undercut.jpg",
       "category": "structured",
-      "tags": ["modern", "contrast"],
-      "tags_pl": ["nowoczesna", "kontrastowa"],
+      "tags": [
+        "modern",
+        "contrast"
+      ],
+      "tags_pl": [
+        "nowoczesna",
+        "kontrastowa"
+      ],
       "description": "Disconnected cut with a longer top and very short sides. Creates strong contrast and a sharper modern outline. Moderate styling effort.",
       "description_pl": "Dłuższa góra wyraźnie oddzielona od bardzo krótkich boków. Tworzy mocny kontrast i ostrą, zdecydowanie nowoczesną linię fryzury.",
       "attributes": {
         "volume_top": 1.0,
         "volume_sides": 0.0,
         "short_sides": 1.0,
-        "longer_hair": 0.0,
+        "longer_hair": 0.3,
         "fringe": 0.0,
+        "curtain_fringe": 0.0,
+        "layers": 0.0,
         "clean_lines": 0.8,
         "soft_texture": 0.0,
-        "textured_top": 0.3
-      }
+        "textured_top": 0.3,
+        "asymmetry": 0.3
+      },
+      "versatility": 0.6
     },
-
     {
       "name": "Textured Fringe",
       "image": "images/male/textured_fringe.jpg",
       "category": "textured",
-      "tags": ["messy", "modern"],
-      "tags_pl" : ["nieuporządkowana", "nowoczesna"],
+      "tags": [
+        "messy",
+        "modern"
+      ],
+      "tags_pl": [
+        "nieuporządkowana",
+        "nowoczesna"
+      ],
       "description": "Textured top with hair falling forward into a fringe. Adds softness around the forehead and suits longer or narrower faces. Low to moderate styling effort.",
       "description_pl": "Teksturowana góra z włosami opadającymi naturalnie na czoło. Dodaje ruchu i miękkości, częściowo zasłaniając obszar czoła.",
       "attributes": {
         "volume_top": 0.3,
-        "volume_sides": 0.8,
+        "volume_sides": 0.6,
         "short_sides": 0.3,
-        "longer_hair": 0.5,
+        "longer_hair": 0.4,
         "fringe": 1.0,
+        "curtain_fringe": 0.2,
+        "layers": 0.3,
         "clean_lines": 0.0,
-        "soft_texture": 1.0,
-        "textured_top": 0.5
-      }
+        "soft_texture": 0.9,
+        "textured_top": 0.6,
+        "asymmetry": 0.5
+      },
+      "versatility": 0.7
     },
     {
       "name": "Messy Crop",
       "image": "images/male/messy_crop.jpg",
       "category": "textured",
-      "tags": ["textured", "casual"],
-      "tags_pl": ["tekstura", "swobodna"],
+      "tags": [
+        "textured",
+        "casual"
+      ],
+      "tags_pl": [
+        "tekstura",
+        "swobodna"
+      ],
       "description": "Short crop with textured movement and a soft forward fringe. Adds casual shape while helping soften the forehead area. Low styling effort.",
       "description_pl": "Krótka fryzura z teksturowaną górą i swobodnym kształtem. Nadaje włosom naturalny ruch i niewymuszony wygląd.",
       "attributes": {
         "volume_top": 0.3,
-        "volume_sides": 0.5,
+        "volume_sides": 0.4,
         "short_sides": 0.5,
-        "longer_hair": 0.0,
+        "longer_hair": 0.2,
         "fringe": 0.8,
+        "curtain_fringe": 0.0,
+        "layers": 0.2,
         "clean_lines": 0.0,
-        "soft_texture": 1.0,
-        "textured_top": 0.8
-      }
+        "soft_texture": 0.7,
+        "textured_top": 1.0,
+        "asymmetry": 0.7
+      },
+      "versatility": 0.7
     },
     {
       "name": "French Crop",
       "image": "images/male/french_crop.jpg",
       "category": "textured",
-      "tags": ["modern", "fringe"],
-      "tags_pl": ["nowoczesna", "grzywka"],
+      "tags": [
+        "modern",
+        "fringe"
+      ],
+      "tags_pl": [
+        "nowoczesna",
+        "grzywka"
+      ],
       "description": "Short cropped cut with a defined forward fringe. Helps visually shorten longer face shapes and soften the forehead area. Low styling effort.",
       "description_pl": "Krótka fryzura z wyraźną grzywką opadającą na czoło i teksturowaną górą. Tworzy zwarty kształt i mocniej akcentuje górną część twarzy.",
       "attributes": {
         "volume_top": 0.3,
-        "volume_sides": 0.3,
+        "volume_sides": 0.2,
         "short_sides": 0.8,
-        "longer_hair": 0.0,
+        "longer_hair": 0.1,
         "fringe": 1.0,
-        "clean_lines": 0.3,
-        "soft_texture": 0.5,
-        "textured_top": 0.5
-      }
+        "curtain_fringe": 0.0,
+        "layers": 0.0,
+        "clean_lines": 0.5,
+        "soft_texture": 0.3,
+        "textured_top": 0.4,
+        "asymmetry": 0.1
+      },
+      "versatility": 0.6
     },
     {
       "name": "Wolf Cut",
       "image": "images/male/wolf_cut.jpg",
       "category": "textured",
-      "tags": ["modern", "layered"],
-      "tags_pl": ["nowoczesna", "warstwowa"],
+      "tags": [
+        "modern",
+        "layered"
+      ],
+      "tags_pl": [
+        "nowoczesna",
+        "warstwowa"
+      ],
       "description": "Layered shaggy cut with a choppy fringe and volume at the crown. Blends structure with effortless texture for a modern, expressive look.",
       "description_pl": "Warstwowe cięcie z postrzępioną grzywką i objętością na czubku. Łączy strukturę z naturalną teksturą.",
       "attributes": {
-        "volume_top": 0.9,
+        "volume_top": 1.0,
         "volume_sides": 0.6,
         "short_sides": 0.2,
-        "longer_hair": 0.8,
+        "longer_hair": 0.7,
         "fringe": 0.7,
-        "clean_lines": 0.1,
-        "soft_texture": 0.9,
-        "textured_top": 0.9
-      }
+        "curtain_fringe": 0.3,
+        "layers": 1.0,
+        "clean_lines": 0.0,
+        "soft_texture": 0.7,
+        "textured_top": 1.0,
+        "asymmetry": 0.6
+      },
+      "versatility": 0.3
     },
     {
       "name": "Modern Mullet",
       "image": "images/male/modern_mullet.jpg",
       "category": "textured",
-      "tags": ["bold", "retro"],
-      "tags_pl": ["odważna", "retro"],
+      "tags": [
+        "bold",
+        "retro"
+      ],
+      "tags_pl": [
+        "odważna",
+        "retro"
+      ],
       "description": "Short sides with longer textured back and a forward fringe. A bold modern take on a retro silhouette with strong visual contrast.",
       "description_pl": "Krótkie boki z dłuższym tyłem i grzywką. Odważna, nowoczesna interpretacja fryzury retro.",
       "attributes": {
         "volume_top": 0.5,
         "volume_sides": 0.3,
         "short_sides": 0.9,
-        "longer_hair": 0.9,
+        "longer_hair": 0.8,
         "fringe": 0.6,
-        "clean_lines": 0.3,
-        "soft_texture": 0.7,
-        "textured_top": 0.6
-      }
+        "curtain_fringe": 0.1,
+        "layers": 0.5,
+        "clean_lines": 0.2,
+        "soft_texture": 0.6,
+        "textured_top": 0.7,
+        "asymmetry": 0.5
+      },
+      "versatility": 0.2
     },
     {
       "name": "Layered Medium",
       "image": "images/male/layered_medium.jpg",
       "category": "medium",
-      "tags": ["balanced", "soft"],
-      "tags_pl": ["zbalansowana", "miękka"],
+      "tags": [
+        "balanced",
+        "soft"
+      ],
+      "tags_pl": [
+        "zbalansowana",
+        "miękka"
+      ],
       "description": "Medium-length cut with natural layers and movement. Adds softness and side balance without looking too heavy. Low to moderate styling effort.",
       "description_pl": "Średniej długości włosy z delikatnymi warstwami i naturalnym ruchem. Dodają miękkości oraz równowagi po bokach, zachowując swobodny charakter.",
       "attributes": {
         "volume_top": 0.5,
-        "volume_sides": 0.5,
+        "volume_sides": 0.6,
         "short_sides": 0.0,
-        "longer_hair": 1.0,
-        "fringe": 0.5,
-        "clean_lines": 0.3,
+        "longer_hair": 0.8,
+        "fringe": 0.4,
+        "curtain_fringe": 0.3,
+        "layers": 1.0,
+        "clean_lines": 0.2,
         "soft_texture": 1.0,
-        "textured_top": 0.3
-      }
+        "textured_top": 0.2,
+        "asymmetry": 0.3
+      },
+      "versatility": 0.8
     },
     {
       "name": "Curtain Bangs",
       "image": "images/male/curtain_bangs.jpg",
       "category": "medium",
-      "tags": ["modern", "fringe"],
-      "tags_pl": ["nowoczesna", "grzywka"],
+      "tags": [
+        "modern",
+        "fringe"
+      ],
+      "tags_pl": [
+        "nowoczesna",
+        "grzywka"
+      ],
       "description": "Centre-parted fringe that falls softly on both sides of the forehead, paired with medium-length hair. Gives a relaxed, face-framing finish.",
       "description_pl": "Środkowy przedziałek z grzywką opadającą po obu stronach czoła i średnią długością włosów.",
       "attributes": {
-        "volume_top": 0.4,
-        "volume_sides": 0.5,
-        "short_sides": 0.2,
+        "volume_top": 0.3,
+        "volume_sides": 0.6,
+        "short_sides": 0.1,
         "longer_hair": 0.7,
-        "fringe": 0.7, 
-        "clean_lines": 0.2,
+        "fringe": 0.6,
+        "curtain_fringe": 1.0,
+        "layers": 0.5,
+        "clean_lines": 0.3,
         "soft_texture": 0.8,
-        "textured_top": 0.5
-      }
+        "textured_top": 0.2,
+        "asymmetry": 0.0
+      },
+      "versatility": 0.6
     },
     {
       "name": "Bro Flow",
       "image": "images/male/bro_flow.jpg",
       "category": "long",
-      "tags": ["flowing", "natural"],
-      "tags_pl": ["naturalna", "swobodna"],
+      "tags": [
+        "flowing",
+        "natural"
+      ],
+      "tags_pl": [
+        "naturalna",
+        "swobodna"
+      ],
       "description": "Medium-to-long flow with natural movement away from the face. Creates a relaxed look and works best with thicker or wavy hair. Low styling effort.",
       "description_pl": "Średniej długości włosy z naturalnym ruchem od twarzy. Tworzą swobodny, płynny kształt i szczególnie dobrze sprawdzają się przy gęstych lub falowanych włosach.",
       "attributes": {
         "volume_top": 0.5,
         "volume_sides": 0.8,
         "short_sides": 0.0,
-        "longer_hair": 1.0,
+        "longer_hair": 0.9,
         "fringe": 0.0,
+        "curtain_fringe": 0.3,
+        "layers": 0.3,
         "clean_lines": 0.0,
         "soft_texture": 0.8,
-        "textured_top": 0.3
-      }
+        "textured_top": 0.2,
+        "asymmetry": 0.2
+      },
+      "versatility": 0.5
     },
     {
       "name": "Long Straight",
       "image": "images/male/long_straight.jpg",
       "category": "long",
-      "tags": ["clean", "minimal"],
-      "tags_pl": ["czysta", "minimalistyczna"],
+      "tags": [
+        "clean",
+        "minimal"
+      ],
+      "tags_pl": [
+        "czysta",
+        "minimalistyczna"
+      ],
       "description": "Long straight hair with minimal layering. Creates a clean, simple silhouette but may visually elongate the face. Higher maintenance required.",
       "description_pl": "Długie, proste włosy z lekkimi warstwami. Tworzą prostą, minimalistyczną fryzurę i mocniej eksponują długość włosów oraz twarz.",
       "attributes": {
@@ -283,11 +426,14 @@
         "short_sides": 0.0,
         "longer_hair": 1.0,
         "fringe": 0.1,
+        "curtain_fringe": 0.2,
+        "layers": 0.3,
         "clean_lines": 0.8,
-        "soft_texture": 0.5,
-        "textured_top": 0.0
-      }
+        "soft_texture": 0.3,
+        "textured_top": 0.0,
+        "asymmetry": 0.0
+      },
+      "versatility": 0.3
     }
-
   ]
 }

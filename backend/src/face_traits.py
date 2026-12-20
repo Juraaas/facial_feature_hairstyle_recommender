@@ -72,7 +72,8 @@ def interpret_face(features, gender="Man", hairline_known=True):
 
     a = _anchors(g, "symmetry")
     sig["symmetry"] = _ramp(f["symmetry"], a["p50"], a["p90"])
-    traits["symmetry"] = "low" if sig["symmetry"] >= CLASS_AT else ("high" if f["symmetry"] < a["p25"] else "medium")
+    sig["sym_high"] = _ramp(f["symmetry"], a["p50"], a["p10"])
+    traits["symmetry"] = "low" if sig["symmetry"] >= CLASS_AT else ("high" if sig["sym_high"] >= CLASS_AT else "medium")
 
     traits["jaw_height"] = _band(f["jaw_to_height"], _anchors(g, "jaw_to_height"), "high", "low", "normal")
     traits["lips"] = _band(f["lip_ratio"], _anchors(g, "lip_ratio"), "wide", "narrow", "normal")
