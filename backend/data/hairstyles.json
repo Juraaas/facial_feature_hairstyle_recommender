@@ -30,35 +30,6 @@
       "versatility": 0.5
     },
     {
-      "name": "Crew Cut",
-      "image": "images/male/crew_cut.jpg",
-      "category": "short",
-      "tags": [
-        "clean",
-        "practical"
-      ],
-      "tags_pl": [
-        "czysta",
-        "praktyczna"
-      ],
-      "description": "Short, practical cut with a slightly longer top and clean sides. Gives a neat, athletic look without adding much visual weight. Very low styling effort.",
-      "description_pl": "Krótka fryzura z nieco dłuższą górą i krótszymi bokami. Daje schludny, sportowy wygląd bez dużej objętości i wymagającej stylizacji.",
-      "attributes": {
-        "volume_top": 0.4,
-        "volume_sides": 0.0,
-        "short_sides": 0.9,
-        "longer_hair": 0.1,
-        "fringe": 0.0,
-        "curtain_fringe": 0.0,
-        "layers": 0.0,
-        "clean_lines": 0.8,
-        "soft_texture": 0.0,
-        "textured_top": 0.1,
-        "asymmetry": 0.1
-      },
-      "versatility": 0.8
-    },
-    {
       "name": "Comb Over",
       "image": "images/male/comb_over.jpg",
       "category": "classic",

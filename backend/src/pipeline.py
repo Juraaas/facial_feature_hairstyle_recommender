@@ -8,6 +8,7 @@ from src.quality import assess_quality
 from src.hair_segmentation import segment_face, find_hairline_y
 from src.geometry import FaceGeometry
 from src.hair_classifier import classify_hair
+from src.tta import average_with_mirror
 
 log = get_logger(__name__)
 HAIRLINE_RATIO_MIN = 0.85
@@ -46,6 +47,7 @@ def run_pipeline(img, detector, gender=None, lang="pl", debug_rules=False, use_l
         hairline_y = neutral_hairline_y(geo_temp.brow_line_y(), float(geo_temp.chin()[1]),
                                         "Woman" if gender == "Woman" else "Man")
     features = extract_features(landmarks, hairline_y=hairline_y)
+    features = average_with_mirror(img, detector, features, hairline_y)
     feat_check = validate_features(features)
 
     if not feat_check.valid:

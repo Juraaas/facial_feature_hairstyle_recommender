@@ -11,10 +11,6 @@ STYLE_PROMPTS_MALE = {
         "a Buzz Cut: uniformly very short hair all over — top, sides and back "
         "the same grade 1-2 clipper length. Extremely clean minimal silhouette."
     ),
-    "Crew Cut": (
-        "a Crew Cut: short tapered sides, very short top that is fractionally "
-        "longer than the sides with natural texture. Clean masculine finish."
-    ),
     "Comb Over": (
         "an elegant Comb Over: short faded sides and medium-length hair on top " 
         "with a sharp, clearly defined side part. All the hair on top is firmly "

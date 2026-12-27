@@ -12,8 +12,8 @@ ACCENT = {
                  "Woman": {"clean_lines": 2.0, "volume_top": 1.0}},
     "chin_prominent": {"Man": {"clean_lines": 2.0, "short_sides": 1.0},
                        "Woman": {"clean_lines": 1.0}},
-    "symmetry_high": {"Man": {"clean_lines": 2.0, "asymmetry": -2.0},
-                      "Woman": {"clean_lines": 2.0, "asymmetry": -2.0}},
+    "symmetry_high": {"Man": {"clean_lines": 1.0, "asymmetry": -1.0},
+                      "Woman": {"clean_lines": 1.0, "asymmetry": -1.0}},
 }
 
 
@@ -204,7 +204,7 @@ def apply_rules(traits, gender="Man", debug=False):
         trace["after_clamp"] = _snapshot_scores(sc)
         stages = [
             ("interactions", "base", "after_interactions"),
-            ("saturation", "after_symmetry", "after_saturation"),
+            ("saturation", "after_interactions", "after_saturation"),
             ("constraints", "after_saturation", "after_constraints"),
             ("clamp", "after_constraints", "after_clamp"),
         ]

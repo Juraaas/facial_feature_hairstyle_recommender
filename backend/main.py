@@ -97,13 +97,13 @@ def get_norms():
 
         male_path = hf_hub_download(
             repo_id=HF_NORMS_REPO,
-            filename="male_norms_v3.csv",
+            filename="male_norms_v5.csv",
             repo_type="dataset",
             token=token,
         )
         female_path = hf_hub_download(
             repo_id=HF_NORMS_REPO,
-            filename="female_norms_v3.csv",
+            filename="female_norms_v5.csv",
             repo_type="dataset",
             token=token,
         )
